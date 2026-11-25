@@ -1,0 +1,93 @@
+@import "@fontsource/mukta/400.css";
+@import "@fontsource/mukta/500.css";
+@import "@fontsource/mukta/600.css";
+@import "@fontsource/mukta/700.css";
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-on-primary: var(--color-on-primary);
+  --color-accent: var(--color-accent);
+  --color-on-accent: var(--color-on-accent);
+  --color-warm: var(--color-warm);
+  --color-warm-bg: var(--color-warm-bg);
+  --color-on-warm: var(--color-on-warm);
+  --color-surface-sand: var(--color-surface-sand);
+  --color-surface-white: var(--color-surface-white);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-text-ink: var(--color-text-ink);
+  --color-text-muted: var(--color-text-muted);
+  --color-border: var(--color-border);
+
+  --color-trust-verified-bg: var(--color-trust-verified-bg);
+  --color-trust-verified-text: var(--color-trust-verified-text);
+  --color-trust-verified-border: var(--color-trust-verified-border);
+
+  --color-trust-preliminary-bg: var(--color-trust-preliminary-bg);
+  --color-trust-preliminary-text: var(--color-trust-preliminary-text);
+  --color-trust-preliminary-border: var(--color-trust-preliminary-border);
+
+  --color-trust-estimate-bg: var(--color-trust-estimate-bg);
+  --color-trust-estimate-text: var(--color-trust-estimate-text);
+  --color-trust-estimate-border: var(--color-trust-estimate-border);
+
+  --color-trust-self-bg: var(--color-trust-self-bg);
+  --color-trust-self-text: var(--color-trust-self-text);
+  --color-trust-self-border: var(--color-trust-self-border);
+
+  --color-trust-live-bg: var(--color-trust-live-bg);
+  --color-trust-live-text: var(--color-trust-live-text);
+  --color-trust-live-border: var(--color-trust-live-border);
+
+  --color-stale-bg: var(--color-stale-bg);
+  --color-stale-text: var(--color-stale-text);
+  --color-stale-border: var(--color-stale-border);
+
+  --radius-input: var(--radius-input);
+  --radius-card: var(--radius-card);
+  --radius-sheet: var(--radius-sheet);
+  --radius-chip: var(--radius-chip);
+}
+
+html {
+  font-size: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-surface-sand);
+  color: var(--color-text-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+*:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: var(--color-surface-white);
+  }
+}

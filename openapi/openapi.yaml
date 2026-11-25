@@ -1,0 +1,1941 @@
+openapi: 3.1.0
+info:
+  title: KisanSetu API
+  version: 1.0.0
+  description: >
+    Backend API contract for KisanSetu — a guided companion helping Indian farmers
+    discover, understand, check preliminary eligibility, estimate benefits, prepare
+    documents, apply on official portals, track progress, and get help.
+servers:
+  - url: /api/v1
+    description: Default relative API v1 base path
+tags:
+  - name: Schemes
+  - name: Eligibility
+  - name: Benefits
+  - name: Geography
+  - name: Support
+  - name: Auth
+  - name: Account
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    TrustClass:
+      type: string
+      enum:
+        - VERIFIED
+        - PRELIMINARY
+        - ESTIMATE
+        - SELF_REPORTED
+        - LIVE_CONFIRMED
+
+    VerificationState:
+      type: string
+      enum:
+        - UNVERIFIED
+        - UNDER_REVIEW
+        - VERIFIED
+        - STALE
+        - WITHDRAWN
+
+    SchemeLevel:
+      type: string
+      enum:
+        - CENTRAL
+        - STATE
+        - DISTRICT
+        - REGION
+
+    SchemeStatus:
+      type: string
+      enum:
+        - UPCOMING
+        - OPEN
+        - ONGOING
+        - CLOSED
+        - DISCONTINUED
+
+    LocalizedText:
+      type: object
+      required: [en]
+      properties:
+        en:
+          type: string
+        hi:
+          type: string
+        mr:
+          type: string
+
+    SourceRef:
+      type: object
+      required: [id, title, publisher, url, retrievedAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        publisher:
+          type: string
+        url:
+          type: string
+          format: uri
+        docRef:
+          type: string
+        retrievedAt:
+          type: string
+          format: date
+
+    Trust:
+      type: object
+      required: [class, verificationState, sources]
+      properties:
+        class:
+          $ref: "#/components/schemas/TrustClass"
+        verificationState:
+          $ref: "#/components/schemas/VerificationState"
+        verifiedAt:
+          type: string
+          format: date
+        expiresAt:
+          type: string
+          format: date
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/SourceRef"
+        rulesetVersion:
+          type: string
+        fetchedAt:
+          type: string
+          format: date-time
+
+    ProblemDetails:
+      type: object
+      required: [type, title, status, code, traceId]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          enum:
+            - AUTH_OTP_INVALID
+            - AUTH_RATE_LIMITED
+            - SCHEME_NOT_PUBLISHED
+            - SCHEME_STALE
+            - PROFILE_INCOMPLETE
+            - CONSENT_REQUIRED
+            - VALIDATION_FAILED
+            - FORBIDDEN_ROLE
+            - UNAUTHORIZED
+            - NOT_FOUND
+            - UPSTREAM_UNAVAILABLE
+            - RATE_LIMITED
+        messageKey:
+          type: string
+        traceId:
+          type: string
+
+    SchemeSummary:
+      type: object
+      required:
+        - id
+        - slug
+        - title
+        - oneLineBenefit
+        - level
+        - sector
+        - benefitType
+        - farmerTypes
+        - status
+        - trust
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        title:
+          $ref: "#/components/schemas/LocalizedText"
+        oneLineBenefit:
+          $ref: "#/components/schemas/LocalizedText"
+        level:
+          $ref: "#/components/schemas/SchemeLevel"
+        stateCode:
+          type: string
+        districtCode:
+          type: string
+        departmentName:
+          $ref: "#/components/schemas/LocalizedText"
+        sector:
+          type: string
+        benefitType:
+          type: string
+        farmerTypes:
+          type: array
+          items:
+            type: string
+        status:
+          $ref: "#/components/schemas/SchemeStatus"
+        deadline:
+          type: string
+          format: date
+        maxBenefitInr:
+          type: number
+        audioUri:
+          type: string
+        fixtures:
+          type: boolean
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    SchemeFact:
+      type: object
+      required: [id, label, value, trust]
+      properties:
+        id:
+          type: string
+        label:
+          $ref: "#/components/schemas/LocalizedText"
+        value:
+          $ref: "#/components/schemas/LocalizedText"
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    SchemeVersionEntry:
+      type: object
+      required: [versionNo, effectiveFrom, changeNote]
+      properties:
+        versionNo:
+          type: string
+        effectiveFrom:
+          type: string
+          format: date
+        changeNote:
+          $ref: "#/components/schemas/LocalizedText"
+        verifiedByRole:
+          type: string
+
+    SchemeFaq:
+      type: object
+      required: [id, question, answer, trust]
+      properties:
+        id:
+          type: string
+        question:
+          $ref: "#/components/schemas/LocalizedText"
+        answer:
+          $ref: "#/components/schemas/LocalizedText"
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    EligibilityRuleItem:
+      type: object
+      required: [id, field, operator, value, severity, messageKey, description]
+      properties:
+        id:
+          type: string
+        field:
+          type: string
+          enum:
+            - stateCode
+            - districtCode
+            - farmerType
+            - tenure
+            - landRange
+            - activities
+            - crops
+            - socialCategory
+            - gender
+            - ageBand
+            - hasBankAccount
+            - incomeBand
+        operator:
+          type: string
+          enum: [eq, neq, in, not_in, lte, gte, contains_any]
+        value:
+          oneOf:
+            - type: string
+            - type: number
+            - type: array
+              items:
+                type: string
+        severity:
+          type: string
+          enum: [HARD, SOFT]
+        recoverable:
+          type: boolean
+        messageKey:
+          type: string
+        whyItMattersKey:
+          type: string
+        description:
+          $ref: "#/components/schemas/LocalizedText"
+
+    BenefitFormulaInput:
+      type: object
+      required: [key, label, unit, min, max, step, defaultValue]
+      properties:
+        key:
+          type: string
+        label:
+          $ref: "#/components/schemas/LocalizedText"
+        unit:
+          type: string
+        min:
+          type: number
+        max:
+          type: number
+        step:
+          type: number
+        defaultValue:
+          type: number
+
+    BenefitFormula:
+      type: object
+      required:
+        - schemeSlug
+        - kind
+        - formulaDisplay
+        - inputs
+        - ceilingInr
+        - rateDate
+        - cashFlowNote
+        - trust
+      properties:
+        schemeSlug:
+          type: string
+        kind:
+          type: string
+          enum: [SUBSIDY_PERCENT, FIXED_INSTALLMENT, PREMIUM_COVERAGE]
+        ratePercent:
+          type: number
+        installmentsCount:
+          type: integer
+        installmentAmountInr:
+          type: number
+        formulaDisplay:
+          $ref: "#/components/schemas/LocalizedText"
+        inputs:
+          type: array
+          items:
+            $ref: "#/components/schemas/BenefitFormulaInput"
+        ceilingInr:
+          type: number
+        rateDate:
+          type: string
+          format: date
+        cashFlowNote:
+          $ref: "#/components/schemas/LocalizedText"
+        assumptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocalizedText"
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    SchemeDetail:
+      allOf:
+        - $ref: "#/components/schemas/SchemeSummary"
+        - type: object
+          required:
+            - versionId
+            - summary30s
+            - overview
+            - eligibilitySummary
+            - rules
+            - officialPortalUrl
+            - facts
+            - faqs
+            - versionHistory
+          properties:
+            versionId:
+              type: string
+            summary30s:
+              $ref: "#/components/schemas/LocalizedText"
+            overview:
+              $ref: "#/components/schemas/LocalizedText"
+            eligibilitySummary:
+              $ref: "#/components/schemas/LocalizedText"
+            rules:
+              type: array
+              items:
+                $ref: "#/components/schemas/EligibilityRuleItem"
+            benefitFormula:
+              $ref: "#/components/schemas/BenefitFormula"
+            officialPortalUrl:
+              type: string
+              format: uri
+            helplinePhone:
+              type: string
+            facts:
+              type: array
+              items:
+                $ref: "#/components/schemas/SchemeFact"
+            faqs:
+              type: array
+              items:
+                $ref: "#/components/schemas/SchemeFaq"
+            versionHistory:
+              type: array
+              items:
+                $ref: "#/components/schemas/SchemeVersionEntry"
+
+    SchemePageResponse:
+      type: object
+      required: [items, totalMatched, unverifiedInScope]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SchemeSummary"
+        nextCursor:
+          type: string
+          nullable: true
+        totalMatched:
+          type: integer
+        unverifiedInScope:
+          type: integer
+
+    SearchSuggestion:
+      type: object
+      required: [slug, title, level, verificationState]
+      properties:
+        slug:
+          type: string
+        title:
+          $ref: "#/components/schemas/LocalizedText"
+        level:
+          $ref: "#/components/schemas/SchemeLevel"
+        verificationState:
+          $ref: "#/components/schemas/VerificationState"
+
+    DocumentItem:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - requirement
+        - whatItIs
+        - whereToGet
+        - typicalTime
+        - typicalCost
+        - validity
+        - commonMistakes
+        - trust
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          $ref: "#/components/schemas/LocalizedText"
+        requirement:
+          type: string
+          enum: [REQUIRED, CONDITIONAL, OPTIONAL]
+        conditionNote:
+          $ref: "#/components/schemas/LocalizedText"
+        whatItIs:
+          $ref: "#/components/schemas/LocalizedText"
+        whereToGet:
+          $ref: "#/components/schemas/LocalizedText"
+        typicalTime:
+          $ref: "#/components/schemas/LocalizedText"
+        typicalCost:
+          $ref: "#/components/schemas/LocalizedText"
+        validity:
+          $ref: "#/components/schemas/LocalizedText"
+        commonMistakes:
+          $ref: "#/components/schemas/LocalizedText"
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    SchemeChecklistResponse:
+      type: object
+      required: [schemeId, schemeSlug, items, trust]
+      properties:
+        schemeId:
+          type: string
+        schemeSlug:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentItem"
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    ApplyStep:
+      type: object
+      required: [position, track, title, instruction]
+      properties:
+        position:
+          type: integer
+        track:
+          type: string
+          enum: [ONLINE, OFFLINE]
+        title:
+          $ref: "#/components/schemas/LocalizedText"
+        instruction:
+          $ref: "#/components/schemas/LocalizedText"
+        portalUrl:
+          type: string
+          format: uri
+
+    SchemeApplyStepsResponse:
+      type: object
+      required: [schemeId, schemeSlug, officialPortalUrl, onlineSteps, offlineSteps, trust]
+      properties:
+        schemeId:
+          type: string
+        schemeSlug:
+          type: string
+        officialPortalUrl:
+          type: string
+          format: uri
+        onlineSteps:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApplyStep"
+        offlineSteps:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApplyStep"
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    FarmerProfileInput:
+      type: object
+      required: [stateCode]
+      properties:
+        stateCode:
+          type: string
+        districtCode:
+          type: string
+        farmerType:
+          type: string
+          enum: [CROP, HORTICULTURE, DAIRY, POULTRY, FISHERIES, BEEKEEPING, ALLIED, MIXED]
+        tenure:
+          type: string
+          enum: [OWNER, TENANT, SHARECROPPER, JOINT, LANDLESS_ALLIED]
+        landRange:
+          type: string
+          enum: [NONE, UP_TO_1_HA, 1_TO_2_HA, 2_TO_5_HA, ABOVE_5_HA]
+        activities:
+          type: array
+          items:
+            type: string
+        crops:
+          type: array
+          items:
+            type: string
+        socialCategory:
+          type: string
+          enum: [GENERAL, OBC, SC, ST, OTHER]
+        gender:
+          type: string
+          enum: [FEMALE, MALE, OTHER]
+        ageBand:
+          type: string
+          enum: [UNDER_18, 18_TO_40, 41_TO_60, ABOVE_60]
+        hasBankAccount:
+          type: string
+          enum: [YES, NO, UNSURE]
+        incomeBand:
+          type: string
+          enum: [BELOW_1L, 1L_TO_3L, 3L_TO_8L, ABOVE_8L]
+
+    EligibilityEvaluateRequest:
+      type: object
+      required: [profile]
+      properties:
+        profile:
+          $ref: "#/components/schemas/FarmerProfileInput"
+        schemeIds:
+          type: array
+          items:
+            type: string
+        persist:
+          type: boolean
+
+    EligibilityOutcome:
+      type: string
+      enum: [LIKELY, MAYBE, ALMOST, NOT_ELIGIBLE, CANNOT_TELL]
+
+    EligibilityReason:
+      type: object
+      required: [ruleId, status, messageKey, severity]
+      properties:
+        ruleId:
+          type: string
+        status:
+          type: string
+          enum: [PASSED, FAILED, UNKNOWN]
+        messageKey:
+          type: string
+        params:
+          type: object
+          additionalProperties: true
+        severity:
+          type: string
+          enum: [HARD, SOFT]
+
+    MissingFieldNote:
+      type: object
+      required: [field, whyItMatters]
+      properties:
+        field:
+          type: string
+        whyItMatters:
+          type: string
+
+    NextStepAction:
+      type: object
+      required: [type, ref]
+      properties:
+        type:
+          type: string
+          enum: [SCHEME_DETAIL, CHECKLIST, APPLY_GUIDE, ALTERNATIVES, COMPLETE_PROFILE]
+        ref:
+          type: string
+
+    EstimatedBenefitSummary:
+      type: object
+      required: [min, max, currency, assumptions]
+      properties:
+        min:
+          type: number
+        max:
+          type: number
+        currency:
+          type: string
+          enum: [INR]
+        assumptions:
+          type: array
+          items:
+            type: string
+
+    EligibilityResultItem:
+      type: object
+      required: [schemeId, slug, title, outcome, reasons, missing, nextStep, isStale, trust]
+      properties:
+        schemeId:
+          type: string
+        slug:
+          type: string
+        title:
+          $ref: "#/components/schemas/LocalizedText"
+        outcome:
+          $ref: "#/components/schemas/EligibilityOutcome"
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/EligibilityReason"
+        missing:
+          type: array
+          items:
+            $ref: "#/components/schemas/MissingFieldNote"
+        nextStep:
+          $ref: "#/components/schemas/NextStepAction"
+        estimatedBenefit:
+          $ref: "#/components/schemas/EstimatedBenefitSummary"
+        isStale:
+          type: boolean
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    EligibilityEvaluateResponse:
+      type: object
+      required: [rulesetVersion, evaluatedAt, results, disclaimerKey]
+      properties:
+        rulesetVersion:
+          type: string
+        evaluatedAt:
+          type: string
+          format: date-time
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/EligibilityResultItem"
+        disclaimerKey:
+          type: string
+
+    RulesetSchemeEntry:
+      type: object
+      required: [schemeId, slug, title, level, stateCode, verificationState, rules, trust]
+      properties:
+        schemeId:
+          type: string
+        slug:
+          type: string
+        title:
+          $ref: "#/components/schemas/LocalizedText"
+        level:
+          $ref: "#/components/schemas/SchemeLevel"
+        stateCode:
+          type: string
+          nullable: true
+        verificationState:
+          $ref: "#/components/schemas/VerificationState"
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/EligibilityRuleItem"
+        benefitFormula:
+          $ref: "#/components/schemas/BenefitFormula"
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    RulesetBundleResponse:
+      type: object
+      required: [stateCode, rulesetVersion, generatedAt, schemes]
+      properties:
+        stateCode:
+          type: string
+        rulesetVersion:
+          type: string
+        generatedAt:
+          type: string
+          format: date-time
+        schemes:
+          type: array
+          items:
+            $ref: "#/components/schemas/RulesetSchemeEntry"
+
+    BenefitEstimateRequest:
+      type: object
+      required: [schemeSlug, inputs]
+      properties:
+        schemeSlug:
+          type: string
+        inputs:
+          type: object
+          additionalProperties:
+            type: number
+
+    CashFlowItem:
+      type: object
+      required: [phase, timing, description]
+      properties:
+        phase:
+          type: string
+          enum: [FARMER_SPEND, VERIFICATION, REIMBURSEMENT_OR_CREDIT]
+        timing:
+          $ref: "#/components/schemas/LocalizedText"
+        description:
+          $ref: "#/components/schemas/LocalizedText"
+
+    BenefitEstimateResponse:
+      type: object
+      required:
+        - schemeSlug
+        - minInr
+        - maxInr
+        - ceilingInr
+        - formulaText
+        - assumptions
+        - cashFlowTimeline
+        - rateDate
+        - trust
+      properties:
+        schemeSlug:
+          type: string
+        minInr:
+          type: number
+        maxInr:
+          type: number
+        ceilingInr:
+          type: number
+        formulaText:
+          $ref: "#/components/schemas/LocalizedText"
+        assumptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocalizedText"
+        cashFlowTimeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/CashFlowItem"
+        rateDate:
+          type: string
+          format: date
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    StateCoverageStatus:
+      type: string
+      enum:
+        - NOT_STARTED
+        - INVENTORY_COMPLETE
+        - PARTIALLY_VERIFIED
+        - CORE_SCHEMES_VERIFIED
+        - COMPREHENSIVELY_REVIEWED
+
+    StateSummary:
+      type: object
+      required: [code, name, type, coverageStatus, verifiedCount, totalInventoryCount]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [STATE, UT]
+        coverageStatus:
+          $ref: "#/components/schemas/StateCoverageStatus"
+        verifiedCount:
+          type: integer
+        staleCount:
+          type: integer
+        underReviewCount:
+          type: integer
+        totalInventoryCount:
+          type: integer
+        lastReviewedAt:
+          type: string
+          format: date
+          nullable: true
+
+    StateCoverageDetail:
+      allOf:
+        - $ref: "#/components/schemas/StateSummary"
+        - type: object
+          required: [districts, trust]
+          properties:
+            statePortalUrl:
+              type: string
+              format: uri
+            districts:
+              type: array
+              items:
+                type: object
+                required: [code, name]
+                properties:
+                  code:
+                    type: string
+                  name:
+                    type: string
+            trust:
+              $ref: "#/components/schemas/Trust"
+
+    OfficeItem:
+      type: object
+      required: [id, name, kind, stateCode, address, trust]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [CSC, KVK, BLOCK_AGRICULTURE, DISTRICT_AGRICULTURE]
+        stateCode:
+          type: string
+        districtCode:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    ContactHelpline:
+      type: object
+      required: [id, name, scope, phone, hours, trust]
+      properties:
+        id:
+          type: string
+        name:
+          $ref: "#/components/schemas/LocalizedText"
+        scope:
+          type: string
+          enum: [NATIONAL, STATE]
+        stateCode:
+          type: string
+        phone:
+          type: string
+        hours:
+          $ref: "#/components/schemas/LocalizedText"
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    ReportRequest:
+      type: object
+      required: [kind, description]
+      properties:
+        kind:
+          type: string
+          enum: [SCHEME_ERROR, SUSPICIOUS_SITE, BROKEN_LINK, CALLBACK_REQUEST]
+        schemeSlug:
+          type: string
+        suspiciousUrl:
+          type: string
+        description:
+          type: string
+        contactPhone:
+          type: string
+        consentGiven:
+          type: boolean
+
+    ReportResponse:
+      type: object
+      required: [id, status, receivedAt]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [QUEUED]
+        receivedAt:
+          type: string
+          format: date-time
+
+    OtpRequestPayload:
+      type: object
+      required: [phone]
+      properties:
+        phone:
+          type: string
+          pattern: "^[6-9][0-9]{9}$"
+
+    OtpRequestResponse:
+      type: object
+      required: [requestId, expiresInSec, maskedPhone]
+      properties:
+        requestId:
+          type: string
+        expiresInSec:
+          type: integer
+        maskedPhone:
+          type: string
+
+    OtpVerifyPayload:
+      type: object
+      required: [requestId, phone, otp]
+      properties:
+        requestId:
+          type: string
+        phone:
+          type: string
+        otp:
+          type: string
+          minLength: 6
+          maxLength: 6
+
+    AuthSessionResponse:
+      type: object
+      required: [accessToken, expiresInSec, user]
+      properties:
+        accessToken:
+          type: string
+        expiresInSec:
+          type: integer
+        user:
+          $ref: "#/components/schemas/UserAccount"
+
+    UserAccount:
+      type: object
+      required: [id, maskedPhone, language, notificationChannels, createdAt]
+      properties:
+        id:
+          type: string
+        maskedPhone:
+          type: string
+        language:
+          type: string
+          enum: [en, hi, mr]
+        notificationChannels:
+          type: object
+          required: [inApp, sms, push]
+          properties:
+            inApp:
+              type: boolean
+            sms:
+              type: boolean
+            push:
+              type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    UserPatchPayload:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [en, hi, mr]
+        notificationChannels:
+          type: object
+          properties:
+            inApp:
+              type: boolean
+            sms:
+              type: boolean
+            push:
+              type: boolean
+
+    SavedProfile:
+      allOf:
+        - $ref: "#/components/schemas/FarmerProfileInput"
+        - type: object
+          required: [id, label, isHelperManaged, consentRecorded, updatedAt]
+          properties:
+            id:
+              type: string
+            label:
+              type: string
+            isHelperManaged:
+              type: boolean
+            consentRecorded:
+              type: boolean
+            updatedAt:
+              type: string
+              format: date-time
+
+    SavedProfileCreate:
+      allOf:
+        - $ref: "#/components/schemas/FarmerProfileInput"
+        - type: object
+          required: [label]
+          properties:
+            label:
+              type: string
+            isHelperManaged:
+              type: boolean
+            consentRecorded:
+              type: boolean
+
+    SavedSchemeEntry:
+      type: object
+      required: [schemeId, slug, title, savedAt, trust]
+      properties:
+        schemeId:
+          type: string
+        slug:
+          type: string
+        title:
+          $ref: "#/components/schemas/LocalizedText"
+        savedAt:
+          type: string
+          format: date-time
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    ApplicationStage:
+      type: string
+      enum:
+        - SAVED
+        - PREPARING
+        - APPLIED
+        - UNDER_PROCESS
+        - APPROVED
+        - REJECTED
+        - PAID
+        - WITHDRAWN
+
+    ApplicationEvent:
+      type: object
+      required: [id, fromStage, toStage, note, createdAt]
+      properties:
+        id:
+          type: string
+        fromStage:
+          $ref: "#/components/schemas/ApplicationStage"
+        toStage:
+          $ref: "#/components/schemas/ApplicationStage"
+        note:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    TrackedApplication:
+      type: object
+      required: [id, profileId, schemeId, schemeSlug, schemeTitle, stage, events, updatedAt, trust]
+      properties:
+        id:
+          type: string
+        profileId:
+          type: string
+        schemeId:
+          type: string
+        schemeSlug:
+          type: string
+        schemeTitle:
+          $ref: "#/components/schemas/LocalizedText"
+        stage:
+          $ref: "#/components/schemas/ApplicationStage"
+        referenceNo:
+          type: string
+        appliedOn:
+          type: string
+          format: date
+        notes:
+          type: string
+        proofPhotoNames:
+          type: array
+          items:
+            type: string
+        rejectionReason:
+          type: string
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApplicationEvent"
+        updatedAt:
+          type: string
+          format: date-time
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    CreateApplicationPayload:
+      type: object
+      required: [profileId, schemeId, stage]
+      properties:
+        profileId:
+          type: string
+        schemeId:
+          type: string
+        stage:
+          $ref: "#/components/schemas/ApplicationStage"
+        referenceNo:
+          type: string
+        appliedOn:
+          type: string
+          format: date
+        notes:
+          type: string
+        proofPhotoNames:
+          type: array
+          items:
+            type: string
+
+    PatchApplicationPayload:
+      type: object
+      properties:
+        stage:
+          $ref: "#/components/schemas/ApplicationStage"
+        referenceNo:
+          type: string
+        appliedOn:
+          type: string
+          format: date
+        notes:
+          type: string
+        rejectionReason:
+          type: string
+        proofPhotoNames:
+          type: array
+          items:
+            type: string
+
+    ApplicationEventCreate:
+      type: object
+      required: [toStage]
+      properties:
+        toStage:
+          $ref: "#/components/schemas/ApplicationStage"
+        note:
+          type: string
+
+    ChecklistStateValue:
+      type: string
+      enum: [HAVE, NEED, APPLIED]
+
+    UserChecklistState:
+      type: object
+      required: [schemeId, items, updatedAt, trust]
+      properties:
+        schemeId:
+          type: string
+        items:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ChecklistStateValue"
+        updatedAt:
+          type: string
+          format: date-time
+        trust:
+          $ref: "#/components/schemas/Trust"
+
+    ReminderItem:
+      type: object
+      required: [id, title, dueAt, channel, status]
+      properties:
+        id:
+          type: string
+        schemeSlug:
+          type: string
+        title:
+          type: string
+        dueAt:
+          type: string
+          format: date
+        channel:
+          type: string
+          enum: [IN_APP, SMS]
+        status:
+          type: string
+          enum: [PENDING, DONE, DISMISSED]
+
+    ReminderCreatePayload:
+      type: object
+      required: [title, dueAt, channel]
+      properties:
+        schemeSlug:
+          type: string
+        title:
+          type: string
+        dueAt:
+          type: string
+          format: date
+        channel:
+          type: string
+          enum: [IN_APP, SMS]
+
+    ConsentRecord:
+      type: object
+      required: [purpose, textVersion, granted, updatedAt]
+      properties:
+        purpose:
+          type: string
+          enum: [PROFILE_SYNC, REMINDERS_SMS, HELPER_ASSISTANCE]
+        textVersion:
+          type: string
+        granted:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+
+    DataExportResponse:
+      type: object
+      required: [exportedAt, user, profiles, savedSchemes, applications, reminders, consents]
+      properties:
+        exportedAt:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/UserAccount"
+        profiles:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedProfile"
+        savedSchemes:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedSchemeEntry"
+        applications:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrackedApplication"
+        reminders:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReminderItem"
+        consents:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConsentRecord"
+
+paths:
+  /schemes:
+    get:
+      tags: [Schemes]
+      summary: Search and filter schemes
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { type: string } }
+        - { name: district, in: query, schema: { type: string } }
+        - { name: level, in: query, schema: { $ref: "#/components/schemas/SchemeLevel" } }
+        - { name: sector, in: query, schema: { type: string } }
+        - { name: benefitType, in: query, schema: { type: string } }
+        - { name: farmerType, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/SchemeStatus" } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 50, default: 20 } }
+      responses:
+        "200":
+          description: Scheme list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemePageResponse"
+        "400":
+          description: Validation error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+
+  /schemes/{slug}:
+    get:
+      tags: [Schemes]
+      summary: Get full scheme detail
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Scheme detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemeDetail"
+        "404":
+          description: Scheme not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+
+  /schemes/{slug}/checklist:
+    get:
+      tags: [Schemes]
+      summary: Get scheme document checklist
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Checklist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemeChecklistResponse"
+
+  /schemes/{slug}/apply-steps:
+    get:
+      tags: [Schemes]
+      summary: Get online and offline application steps
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Apply steps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemeApplyStepsResponse"
+
+  /search/suggest:
+    get:
+      tags: [Schemes]
+      summary: Typeahead search suggestions
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+        - { name: state, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SearchSuggestion"
+
+  /eligibility/evaluate:
+    post:
+      tags: [Eligibility]
+      summary: Evaluate preliminary eligibility for verified and stale schemes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EligibilityEvaluateRequest"
+      responses:
+        "200":
+          description: Preliminary evaluation results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EligibilityEvaluateResponse"
+
+  /eligibility/rulesets/{stateCode}:
+    get:
+      tags: [Eligibility]
+      summary: Fetch versioned offline ruleset bundle for a state
+      parameters:
+        - { name: stateCode, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Versioned ruleset bundle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RulesetBundleResponse"
+
+  /benefits/estimate:
+    post:
+      tags: [Benefits]
+      summary: Estimate benefit range from verified scheme formula
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BenefitEstimateRequest"
+      responses:
+        "200":
+          description: Estimated benefit breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BenefitEstimateResponse"
+
+  /states:
+    get:
+      tags: [Geography]
+      summary: List all states and UTs with public coverage status
+      responses:
+        "200":
+          description: Coverage list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StateSummary"
+
+  /states/{code}/coverage:
+    get:
+      tags: [Geography]
+      summary: Get detailed coverage for a state or UT
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: State coverage detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StateCoverageDetail"
+
+  /offices:
+    get:
+      tags: [Support]
+      summary: List facilitation offices (CSC, KVK, block office)
+      parameters:
+        - { name: state, in: query, schema: { type: string } }
+        - { name: district, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Offices list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OfficeItem"
+
+  /contacts:
+    get:
+      tags: [Support]
+      summary: List verified official helplines
+      parameters:
+        - { name: state, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Helplines list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ContactHelpline"
+
+  /reports:
+    post:
+      tags: [Support]
+      summary: Report scheme error, suspicious site, or request helper callback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportRequest"
+      responses:
+        "201":
+          description: Report accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportResponse"
+
+  /auth/otp/request:
+    post:
+      tags: [Auth]
+      summary: Request OTP to mobile number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OtpRequestPayload"
+      responses:
+        "200":
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OtpRequestResponse"
+
+  /auth/otp/verify:
+    post:
+      tags: [Auth]
+      summary: Verify mobile OTP and issue access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OtpVerifyPayload"
+      responses:
+        "200":
+          description: Authenticated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSessionResponse"
+        "401":
+          description: Invalid OTP
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh short-lived access token
+      responses:
+        "200":
+          description: Refreshed session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSessionResponse"
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Log out current session
+      responses:
+        "204":
+          description: Logged out
+
+  /me:
+    get:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Get current user account
+      responses:
+        "200":
+          description: Account info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserAccount"
+    patch:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Update language and notification settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserPatchPayload"
+      responses:
+        "200":
+          description: Updated account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserAccount"
+    delete:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Erase account and all user data (DPDP right to erasure)
+      responses:
+        "204":
+          description: Account deleted
+
+  /me/profiles:
+    get:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: List farmer profiles under account (family and helper-managed)
+      responses:
+        "200":
+          description: Profiles list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedProfile"
+    post:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Create farmer profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedProfileCreate"
+      responses:
+        "201":
+          description: Created profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedProfile"
+
+  /me/profiles/{profileId}:
+    patch:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Update farmer profile
+      parameters:
+        - { name: profileId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedProfileCreate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedProfile"
+    delete:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Delete farmer profile
+      parameters:
+        - { name: profileId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204":
+          description: Profile deleted
+
+  /me/saved:
+    get:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: List saved schemes
+      responses:
+        "200":
+          description: Saved schemes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedSchemeEntry"
+    post:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Save a scheme
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [schemeId]
+              properties:
+                schemeId:
+                  type: string
+      responses:
+        "201":
+          description: Scheme saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSchemeEntry"
+    delete:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Remove a saved scheme by query parameter
+      parameters:
+        - { name: schemeId, in: query, required: true, schema: { type: string } }
+      responses:
+        "204":
+          description: Removed
+
+  /me/applications:
+    get:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: List self-tracked applications
+      responses:
+        "200":
+          description: Applications list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrackedApplication"
+    post:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Create self-tracked application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateApplicationPayload"
+      responses:
+        "201":
+          description: Created application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackedApplication"
+
+  /me/applications/{applicationId}:
+    get:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Get tracked application detail
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Application detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackedApplication"
+    patch:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Update tracked application
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchApplicationPayload"
+      responses:
+        "200":
+          description: Updated application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackedApplication"
+    delete:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Delete tracked application
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204":
+          description: Deleted
+
+  /me/applications/{applicationId}/events:
+    post:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Append status change or note event to tracked application
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationEventCreate"
+      responses:
+        "201":
+          description: Event recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackedApplication"
+
+  /me/checklists/{schemeId}:
+    get:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Get user document checklist state for a scheme
+      parameters:
+        - { name: schemeId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Checklist state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserChecklistState"
+    put:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Update user document checklist state for a scheme
+      parameters:
+        - { name: schemeId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: object
+                  additionalProperties:
+                    $ref: "#/components/schemas/ChecklistStateValue"
+      responses:
+        "200":
+          description: Saved checklist state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserChecklistState"
+
+  /me/reminders:
+    get:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: List user reminders
+      responses:
+        "200":
+          description: Reminders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReminderItem"
+    post:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Create reminder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReminderCreatePayload"
+      responses:
+        "201":
+          description: Reminder created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReminderItem"
+
+  /me/reminders/{reminderId}:
+    patch:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Update reminder status
+      parameters:
+        - { name: reminderId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [PENDING, DONE, DISMISSED]
+      responses:
+        "200":
+          description: Updated reminder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReminderItem"
+    delete:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Delete reminder
+      parameters:
+        - { name: reminderId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204":
+          description: Deleted
+
+  /me/consents:
+    get:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Get purpose-wise user consent records
+      responses:
+        "200":
+          description: Consents list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConsentRecord"
+    put:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Grant or withdraw a purpose-wise consent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, granted]
+              properties:
+                purpose:
+                  type: string
+                  enum: [PROFILE_SYNC, REMINDERS_SMS, HELPER_ASSISTANCE]
+                granted:
+                  type: boolean
+      responses:
+        "200":
+          description: Updated consents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConsentRecord"
+
+  /me/data-export:
+    post:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Export all user data in portable JSON
+      responses:
+        "200":
+          description: Exported user data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataExportResponse"

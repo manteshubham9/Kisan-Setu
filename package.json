@@ -1,0 +1,59 @@
+{
+  "name": "kisansetu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KisanSetu — Farmer-first guided companion for Indian government agricultural schemes",
+  "packageManager": "pnpm@12.19.0",
+  "engines": {
+    "node": ">=24.0.0 <27.0.0",
+    "pnpm": ">=12.0.0"
+  },
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "node scripts/run-build.mjs",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && node scripts/check-forbidden-wording.mjs && node scripts/check-raw-colors.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "gen:api": "node scripts/generate-api-types.mjs",
+    "check:fixtures": "node scripts/check-no-fixtures.mjs",
+    "check:bundle": "node scripts/measure-bundle.mjs"
+  },
+  "dependencies": {
+    "@fontsource/mukta": "5.3.0",
+    "@hookform/resolvers": "7.0.5",
+    "@tanstack/react-query": "5.107.1",
+    "clsx": "2.1.1",
+    "dexie": "4.4.7",
+    "lucide-react": "1.72.0",
+    "next": "16.4.6",
+    "next-intl": "4.15.0",
+    "radix-ui": "1.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.92.0",
+    "workbox-window": "7.4.1",
+    "zod": "4.6.7",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.14.0",
+    "eslint-config-next": "16.4.6",
+    "jsdom": "31.0.0",
+    "msw": "3.0.5",
+    "openapi-typescript": "7.13.0",
+    "prettier": "3.10.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0",
+    "workbox-build": "7.4.1"
+  }
+}
