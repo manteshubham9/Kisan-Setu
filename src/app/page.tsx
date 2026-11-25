@@ -1,25 +1,28 @@
 import Link from "next/link";
-import {
-  CheckCircle2,
-  Droplets,
-  IndianRupee,
-  PhoneCall,
-  ShieldCheck,
-  Sprout,
-  Tractor,
-  Users,
-} from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { AppLocale } from "@/i18n/config";
 import { getApiClient } from "@/lib/api";
+import { INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
 import { pickLocalized } from "@/lib/format";
 import { HomeResumeCard, HomeStateSelector } from "@/components/home/HomeClientWidgets";
-import { SchemeCard } from "@/components/schemes/SchemeCard";
+import { SchemeCardServer } from "@/components/schemes/SchemeCardServer";
 import { VoiceSearchBar } from "@/components/schemes/VoiceSearchBar";
+import {
+  CheckCircleIcon,
+  DropletsIcon,
+  IndianRupeeIcon,
+  PhoneCallIcon,
+  ShieldCheckIcon,
+  SproutIcon,
+  TractorIcon,
+  UsersIcon,
+} from "@/components/ui/Icons";
 
 export default async function HomePage() {
   const t = await getTranslations("home");
   const tc = await getTranslations("common");
+  const ts = await getTranslations("schemes");
+  const tt = await getTranslations("trust");
   const locale = (await getLocale()) as AppLocale;
   const api = await getApiClient();
 
@@ -30,14 +33,15 @@ export default async function HomePage() {
 
   const closingSoon = schemesPage.items.slice(0, 3);
   const nationalHelpline = contacts.find((c) => c.scope === "NATIONAL") ?? contacts[0];
+  const stateOptions = INDIAN_STATES_AND_UTS.map(({ code, name }) => ({ code, name }));
 
   const needs = [
-    { href: "/schemes?sector=income_support", label: t("needIncome"), Icon: IndianRupee },
-    { href: "/schemes?sector=irrigation", label: t("needIrrigation"), Icon: Droplets },
-    { href: "/schemes?sector=mechanization", label: t("needMechanization"), Icon: Tractor },
-    { href: "/schemes?sector=crop_insurance", label: t("needInsurance"), Icon: ShieldCheck },
-    { href: "/schemes?sector=dairy_allied", label: t("needAllied"), Icon: Sprout },
-    { href: "/schemes?sector=soil_inputs", label: t("needTenant"), Icon: Users },
+    { href: "/schemes?sector=income_support", label: t("needIncome"), Icon: IndianRupeeIcon },
+    { href: "/schemes?sector=irrigation", label: t("needIrrigation"), Icon: DropletsIcon },
+    { href: "/schemes?sector=mechanization", label: t("needMechanization"), Icon: TractorIcon },
+    { href: "/schemes?sector=crop_insurance", label: t("needInsurance"), Icon: ShieldCheckIcon },
+    { href: "/schemes?sector=dairy_allied", label: t("needAllied"), Icon: SproutIcon },
+    { href: "/schemes?sector=soil_inputs", label: t("needTenant"), Icon: UsersIcon },
   ];
 
   return (
@@ -49,8 +53,18 @@ export default async function HomePage() {
           </h1>
           <p className="text-lg text-[var(--color-text-muted)]">{t("heroSubtitle")}</p>
 
-          <HomeStateSelector />
-          <VoiceSearchBar />
+          <HomeStateSelector
+            states={stateOptions}
+            stateLabel={t("stateLabel")}
+            allStatesOption={tc("allStatesOption")}
+          />
+          <VoiceSearchBar
+            locale={locale}
+            placeholder={t("searchPlaceholder")}
+            searchLabel={t("searchButton")}
+            voiceSearchLabel={tc("voiceSearch")}
+            voiceListeningLabel={tc("voiceListening")}
+          />
 
           <div className="grid gap-3 pt-2 sm:grid-cols-3">
             <Link
@@ -75,7 +89,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <HomeResumeCard />
+      <HomeResumeCard
+        resumeCardTitle={t("resumeCardTitle")}
+        resumeCheckCta={t("resumeCheckCta")}
+        resumeAppsCta={t("resumeAppsCta")}
+      />
 
       <section id="browse-by-need" className="space-y-4">
         <h2 className="text-2xl font-bold text-[var(--color-text-ink)]">
@@ -88,7 +106,7 @@ export default async function HomePage() {
               href={href}
               className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-white)] p-4 text-center font-semibold text-[var(--color-text-ink)] shadow-[var(--shadow-card)] hover:border-[var(--color-primary)] hover:bg-[var(--color-surface-subtle)]"
             >
-              <Icon className="h-7 w-7 text-[var(--color-primary)]" aria-hidden="true" />
+              <Icon className="h-7 w-7 text-[var(--color-primary)]" />
               <span className="text-sm leading-tight">{label}</span>
             </Link>
           ))}
@@ -110,7 +128,26 @@ export default async function HomePage() {
 
         <div className="grid gap-4 md:grid-cols-3">
           {closingSoon.map((scheme) => (
-            <SchemeCard key={scheme.id} scheme={scheme} />
+            <SchemeCardServer
+              key={scheme.id}
+              scheme={scheme}
+              locale={locale}
+              labels={{
+                viewDetail: ts("viewDetail"),
+                save: tc("save"),
+                saved: tc("saved"),
+                ongoingLabel: ts("ongoingLabel"),
+                deadlineShort: scheme.deadline
+                  ? ts("deadlineLabelShort", { date: scheme.deadline })
+                  : "",
+                classLabel: tt(`classes.${scheme.trust.class}`),
+                stateLabel: tt(`states.${scheme.trust.verificationState}`),
+                staleLabel: tt("states.STALE"),
+                staleWarning: tt("staleWarning", { date: scheme.trust.verifiedAt ?? "—" }),
+                notVerifiedBanner: tc("notVerifiedBanner"),
+                viewSources: tt("viewSources", { count: scheme.trust.sources.length }),
+              }}
+            />
           ))}
         </div>
       </section>
@@ -118,7 +155,7 @@ export default async function HomePage() {
       <section className="grid gap-4 md:grid-cols-2">
         <div className="space-y-3 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-white)] p-5 shadow-[var(--shadow-card)]">
           <div className="flex items-center gap-2 text-[var(--color-trust-verified-text)]">
-            <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden="true" />
+            <CheckCircleIcon className="h-6 w-6 shrink-0" />
             <h2 className="text-xl font-bold text-[var(--color-text-ink)]">
               {t("trustStripTitle")}
             </h2>
@@ -134,7 +171,7 @@ export default async function HomePage() {
 
         <div className="space-y-3 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-white)] p-5 shadow-[var(--shadow-card)]">
           <div className="flex items-center gap-2 text-[var(--color-primary)]">
-            <PhoneCall className="h-6 w-6 shrink-0" aria-hidden="true" />
+            <PhoneCallIcon className="h-6 w-6 shrink-0" />
             <h2 className="text-xl font-bold text-[var(--color-text-ink)]">
               {tc("helplineShort")}
             </h2>

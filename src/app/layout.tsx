@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale } from "next-intl/server";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { env } from "@/lib/env";
@@ -19,17 +18,14 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
-  const messages = await getMessages();
   const mock = env.NEXT_PUBLIC_API_MODE === "mock";
 
   return (
     <html lang={locale} data-scroll-behavior="smooth">
       <body>
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          <AppProviders isMock={mock}>
-            <SiteShell>{children}</SiteShell>
-          </AppProviders>
-        </NextIntlClientProvider>
+        <AppProviders isMock={mock}>
+          <SiteShell>{children}</SiteShell>
+        </AppProviders>
       </body>
     </html>
   );

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { BookOpenCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Trust } from "@/lib/api/types";
+import { BookOpenIcon } from "../ui/Icons";
 import { ExternalOfficialLink } from "./ExternalOfficialLink";
 import { TrustBadge } from "./TrustBadge";
 
@@ -27,7 +27,7 @@ export function SourceDrawer({ trust, triggerLabel }: SourceDrawerProps) {
         onClick={() => setOpen(true)}
         className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-sand)] px-3 py-1.5 text-sm font-medium text-[var(--color-primary)] underline-offset-2 hover:bg-[var(--color-surface-subtle)] hover:underline"
       >
-        <BookOpenCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <BookOpenIcon className="h-4 w-4 shrink-0" />
         <span>{triggerLabel ?? t("viewSources", { count: trust.sources.length })}</span>
       </button>
 

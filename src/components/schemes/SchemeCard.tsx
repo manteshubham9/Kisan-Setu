@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Bookmark, BookmarkCheck, Calendar } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { AppLocale } from "@/i18n/config";
 import type { SchemeSummary } from "@/lib/api/types";
 import { pickLocalized } from "@/lib/format";
 import { useAppStore } from "@/lib/store/app-store";
 import { Chip } from "../ui/Chip";
+import { BookmarkCheckIcon, BookmarkIcon, CalendarIcon } from "../ui/Icons";
 import { SourceDrawer } from "../trust/SourceDrawer";
 import { TrustBadge } from "../trust/TrustBadge";
 import { VerificationBanner } from "../trust/VerificationBanner";
@@ -48,7 +48,7 @@ export function SchemeCard({ scheme }: { scheme: SchemeSummary }) {
           </Chip>
           {scheme.deadline ? (
             <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-warm)]">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+              <CalendarIcon className="h-3.5 w-3.5" />
               {t("deadlineLabelShort", { date: scheme.deadline })}
             </span>
           ) : (
@@ -102,12 +102,12 @@ export function SchemeCard({ scheme }: { scheme: SchemeSummary }) {
         >
           {isSaved ? (
             <>
-              <BookmarkCheck className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+              <BookmarkCheckIcon className="h-4 w-4 text-[var(--color-primary)]" />
               <span>{tc("saved")}</span>
             </>
           ) : (
             <>
-              <Bookmark className="h-4 w-4" aria-hidden="true" />
+              <BookmarkIcon className="h-4 w-4" />
               <span>{tc("save")}</span>
             </>
           )}

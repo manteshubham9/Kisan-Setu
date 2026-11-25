@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { PhoneCall, ShieldAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { AppLocale } from "@/i18n/config";
 import { isMockMode } from "@/lib/env";
 import { BridgeArchLogo } from "../ui/BridgeArchLogo";
+import { PhoneCallIcon, ShieldAlertIcon } from "../ui/Icons";
 import { LanguageSwitcher, OfflineStatusBanner, OutdoorThemeToggle } from "./HeaderControls";
 
-export function SiteShell({ children }: { children: ReactNode }) {
-  const t = useTranslations("common");
-  const nav = useTranslations("nav");
+export async function SiteShell({ children }: { children: ReactNode }) {
+  const t = await getTranslations("common");
+  const nav = await getTranslations("nav");
+  const locale = (await getLocale()) as AppLocale;
   const mock = isMockMode();
 
   return (
@@ -26,13 +28,17 @@ export function SiteShell({ children }: { children: ReactNode }) {
           data-testid="sample-mode-banner"
           className="no-print flex items-center justify-center gap-2 bg-[var(--color-accent)] px-4 py-2 text-center text-sm font-bold text-[var(--color-on-accent)]"
         >
-          <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <ShieldAlertIcon className="h-4 w-4 shrink-0" />
           <span>{t("sampleModeBanner")}</span>
         </div>
       ) : null}
 
       <div className="no-print">
-        <OfflineStatusBanner />
+        <OfflineStatusBanner
+          offlineText={t("offlineBanner")}
+          tagline={t("tagline")}
+          installLabel={t("installApp")}
+        />
       </div>
 
       <header className="no-print border-b border-[var(--color-border)] bg-[var(--color-surface-white)]">
@@ -53,13 +59,21 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="flex flex-wrap items-center gap-2">
-            <LanguageSwitcher />
-            <OutdoorThemeToggle />
+            <LanguageSwitcher
+              locale={locale}
+              languageLabel={t("languageLabel")}
+              draftBadge={t("draftBadge")}
+            />
+            <OutdoorThemeToggle
+              label={t("outdoorMode")}
+              onLabel={t("outdoorModeOn")}
+              offLabel={t("outdoorModeOff")}
+            />
             <Link
               href="/help"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-sand)] px-3 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-surface-subtle)]"
             >
-              <PhoneCall className="h-4 w-4" aria-hidden="true" />
+              <PhoneCallIcon className="h-4 w-4" />
               <span>{t("helplineShort")}</span>
             </Link>
           </div>

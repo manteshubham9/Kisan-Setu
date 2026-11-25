@@ -3,12 +3,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Mic, Search } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import type { AppLocale } from "@/i18n/config";
 import { getApiClient, type SearchSuggestion } from "@/lib/api";
 import { pickLocalized } from "@/lib/format";
 import { Button } from "../ui/Button";
+import { MicIcon, SearchIcon } from "../ui/Icons";
 
 interface BrowserSpeechRecognition {
   lang: string;
@@ -35,9 +34,19 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
 export function VoiceSearchBar({
   initialQuery = "",
   stateCode,
+  locale = "en",
+  placeholder = "Search by crop, irrigation, insurance, or scheme name...",
+  searchLabel = "Search",
+  voiceSearchLabel = "Speak to search",
+  voiceListeningLabel = "Listening...",
 }: {
   initialQuery?: string;
   stateCode?: string;
+  locale?: AppLocale;
+  placeholder?: string;
+  searchLabel?: string;
+  voiceSearchLabel?: string;
+  voiceListeningLabel?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
@@ -48,9 +57,6 @@ export function VoiceSearchBar({
     () => false,
   );
   const router = useRouter();
-  const locale = useLocale() as AppLocale;
-  const t = useTranslations("home");
-  const tc = useTranslations("common");
 
   useEffect(() => {
     let active = true;
@@ -103,8 +109,7 @@ export function VoiceSearchBar({
     <div className="relative w-full">
       <form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <Search
-            aria-hidden="true"
+          <SearchIcon
             className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--color-text-muted)]"
           />
           <input
@@ -115,23 +120,23 @@ export function VoiceSearchBar({
               setQuery(val);
               if (val.trim().length < 2) setSuggestions([]);
             }}
-            placeholder={t("searchPlaceholder")}
-            aria-label={t("searchPlaceholder")}
+            placeholder={placeholder}
+            aria-label={placeholder}
             className="min-h-12 w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border)] bg-[var(--color-surface-white)] py-2.5 pl-11 pr-12 text-base text-[var(--color-text-ink)]"
           />
           {speechSupported ? (
             <button
               type="button"
               onClick={startVoice}
-              aria-label={listening ? tc("voiceListening") : tc("voiceSearch")}
+              aria-label={listening ? voiceListeningLabel : voiceSearchLabel}
               className="absolute right-1.5 top-1/2 inline-flex min-h-10 min-w-10 -translate-y-1/2 items-center justify-center rounded-md text-[var(--color-primary)] hover:bg-[var(--color-surface-subtle)]"
             >
-              <Mic className="h-5 w-5" aria-hidden="true" />
+              <MicIcon className="h-5 w-5" />
             </button>
           ) : null}
         </div>
         <Button type="submit" variant="primary" size="lg">
-          {t("searchButton")}
+          {searchLabel}
         </Button>
       </form>
 

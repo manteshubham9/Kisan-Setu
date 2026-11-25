@@ -2,19 +2,24 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Globe, Sun, WifiOff } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { LOCALE_COOKIE, LOCALE_LABELS, LOCALES, type AppLocale } from "@/i18n/config";
 import { useAppStore } from "@/lib/store/app-store";
+import { DownloadIcon, GlobeIcon, SunIcon, WifiOffIcon } from "../ui/Icons";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-export function LanguageSwitcher() {
-  const locale = useLocale() as AppLocale;
-  const t = useTranslations("common");
+export function LanguageSwitcher({
+  locale,
+  languageLabel,
+  draftBadge,
+}: {
+  locale: AppLocale;
+  languageLabel: string;
+  draftBadge: string;
+}) {
   const router = useRouter();
 
   const onChange = (nextLocale: AppLocale) => {
@@ -27,15 +32,15 @@ export function LanguageSwitcher() {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <label htmlFor="ks-lang-select" className="sr-only">
-        {t("languageLabel")}
+        {languageLabel}
       </label>
       <div className="inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-white)] px-2.5">
-        <Globe className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+        <GlobeIcon className="h-4 w-4 text-[var(--color-primary)]" />
         <select
           id="ks-lang-select"
           value={locale}
           onChange={(e) => onChange(e.target.value as AppLocale)}
-          aria-label={t("languageLabel")}
+          aria-label={languageLabel}
           className="min-h-10 bg-transparent pr-1 text-sm font-semibold text-[var(--color-text-ink)] focus:outline-none"
         >
           {LOCALES.map((code) => (
@@ -46,39 +51,51 @@ export function LanguageSwitcher() {
         </select>
       </div>
       {activeMeta.status !== "FINAL" ? (
-        <span className="rounded bg-[var(--color-stale-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--color-stale-text)] border border-[var(--color-stale-border)]">
-          {t("draftBadge")}
+        <span className="rounded border border-[var(--color-stale-border)] bg-[var(--color-stale-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--color-stale-text)]">
+          {draftBadge}
         </span>
       ) : null}
     </div>
   );
 }
 
-export function OutdoorThemeToggle() {
+export function OutdoorThemeToggle({
+  label,
+  onLabel,
+  offLabel,
+}: {
+  label: string;
+  onLabel: string;
+  offLabel: string;
+}) {
   const outdoorTheme = useAppStore((s) => s.outdoorTheme);
   const toggleOutdoorTheme = useAppStore((s) => s.toggleOutdoorTheme);
-  const t = useTranslations("common");
 
   return (
     <button
       type="button"
       onClick={toggleOutdoorTheme}
       aria-pressed={outdoorTheme}
-      title={t("outdoorMode")}
+      title={label}
       className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-white)] px-3 text-sm font-semibold text-[var(--color-text-ink)] hover:bg-[var(--color-surface-subtle)]"
     >
-      <Sun className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
-      <span className="hidden sm:inline">
-        {outdoorTheme ? t("outdoorModeOn") : t("outdoorModeOff")}
-      </span>
+      <SunIcon className="h-4 w-4 text-[var(--color-primary)]" />
+      <span className="hidden sm:inline">{outdoorTheme ? onLabel : offLabel}</span>
     </button>
   );
 }
 
-export function OfflineStatusBanner() {
+export function OfflineStatusBanner({
+  offlineText,
+  tagline,
+  installLabel,
+}: {
+  offlineText: string;
+  tagline: string;
+  installLabel: string;
+}) {
   const [offline, setOffline] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const t = useTranslations("common");
 
   useEffect(() => {
     const syncStatus = () => setOffline(!navigator.onLine);
@@ -108,13 +125,13 @@ export function OfflineStatusBanner() {
           role="status"
           className="flex items-center justify-center gap-2 bg-[var(--color-text-ink)] px-4 py-2 text-sm font-medium text-[var(--color-surface-white)]"
         >
-          <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{t("offlineBanner")}</span>
+          <WifiOffIcon className="h-4 w-4 shrink-0" />
+          <span>{offlineText}</span>
         </div>
       ) : null}
       {installPrompt ? (
         <div className="flex items-center justify-between gap-2 bg-[var(--color-surface-subtle)] px-4 py-2 text-sm text-[var(--color-text-ink)]">
-          <span>{t("tagline")}</span>
+          <span>{tagline}</span>
           <button
             type="button"
             onClick={async () => {
@@ -124,8 +141,8 @@ export function OfflineStatusBanner() {
             }}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-input)] bg-[var(--color-primary)] px-3 py-1.5 text-sm font-semibold text-[var(--color-on-primary)]"
           >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span>{t("installApp")}</span>
+            <DownloadIcon className="h-4 w-4" />
+            <span>{installLabel}</span>
           </button>
         </div>
       ) : null}

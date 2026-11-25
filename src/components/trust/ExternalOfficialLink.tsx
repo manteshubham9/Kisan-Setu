@@ -3,10 +3,10 @@
 import { useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ExternalLink, ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { checkOfficialDomain } from "@/lib/allowlist";
 import { Button } from "../ui/Button";
+import { ExternalLinkIcon, ShieldAlertIcon } from "../ui/Icons";
 
 const Sheet = dynamic(() => import("../ui/Sheet").then((m) => m.Sheet), { ssr: false });
 
@@ -40,7 +40,7 @@ export function ExternalOfficialLink({
         }
       >
         <span>{children}</span>
-        <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <ExternalLinkIcon className="h-4 w-4 shrink-0" />
       </button>
 
       {open ? (
@@ -58,7 +58,7 @@ export function ExternalOfficialLink({
             </p>
 
             <div className="flex items-start gap-3 rounded-[var(--radius-input)] border border-[var(--color-warm)] bg-[var(--color-warm-bg)] p-3.5 text-sm font-medium text-[var(--color-warm)]">
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <ShieldAlertIcon className="mt-0.5 h-5 w-5 shrink-0" />
               <span>{tc("antiFraudWarning")}</span>
             </div>
 
@@ -72,7 +72,7 @@ export function ExternalOfficialLink({
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-primary)] px-5 py-2.5 text-base font-semibold text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
                 >
                   <span>{t("proceedOfficial")}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  <ExternalLinkIcon className="h-4 w-4" />
                 </a>
               ) : (
                 <Link
