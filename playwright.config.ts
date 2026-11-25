@@ -21,6 +21,13 @@ export default defineConfig({
         viewport: { width: 360, height: 800 },
       },
     },
+    {
+      name: "desktop-1280",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1280, height: 800 },
+      },
+    },
   ],
   webServer: {
     command: "pnpm exec next dev --turbopack --hostname 127.0.0.1 --port 3105",
