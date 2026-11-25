@@ -5,7 +5,7 @@ export const STATE_UT_COUNTS = {
 } as const;
 
 export const DISTRICT_LIST_STATUS =
-  "INCOMPLETE - SAMPLE SUBSET PENDING OFFICIAL LGD IMPORT" as const;
+  "incomplete, not official — sample subset pending official LGD import in /data/lgd/" as const;
 
 export const DISTRICTS_COMPLETE = false as const;
 

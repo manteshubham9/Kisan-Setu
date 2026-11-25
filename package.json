@@ -5,7 +5,7 @@
   "description": "KisanSetu — Farmer-first guided companion for Indian government agricultural schemes",
   "packageManager": "pnpm@12.19.0",
   "engines": {
-    "node": ">=24.0.0 <27.0.0",
+    "node": "26.x",
     "pnpm": ">=12.0.0"
   },
   "scripts": {
@@ -20,6 +20,8 @@
     "test:contract": "vitest run --config vitest.contract.config.ts",
     "test:e2e": "playwright test",
     "gen:api": "node scripts/generate-api-types.mjs",
+    "import:lgd": "node scripts/import-lgd.mjs",
+    "export:translations": "node scripts/export-translations-csv.mjs",
     "check:fixtures": "node scripts/check-no-fixtures.mjs",
     "check:bundle": "node scripts/measure-bundle.mjs"
   },

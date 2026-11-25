@@ -3,6 +3,8 @@ import {
   ApiClientError,
   type ApiClient,
   type ApplicationEventCreate,
+  type AttachmentConfirmRequest,
+  type AttachmentConfirmResponse,
   type AttachmentUploadRequest,
   type AuthSessionResponse,
   type BenefitEstimateRequest,
@@ -309,6 +311,37 @@ export const httpApiClient: ApiClient = {
   requestAttachmentUpload(applicationId: string, payload: AttachmentUploadRequest) {
     return requestJson<SignedUploadResponse>(
       `/me/applications/${encodeURIComponent(applicationId)}/attachments`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+  async uploadToSignedUrl(signed: SignedUploadResponse, file: Blob) {
+    const res = await fetch(signed.uploadUrl, {
+      method: signed.method,
+      headers: signed.headers,
+      body: file,
+    });
+    if (!res.ok) {
+      throw new ApiClientError({
+        type: "about:blank",
+        title: "Signed upload failed",
+        status: res.status,
+        code: "UPSTREAM_UNAVAILABLE",
+        detail: `Storage returned HTTP ${res.status}`,
+        traceId: "signed-upload",
+      });
+    }
+    return res.headers.get("etag") ?? undefined;
+  },
+  confirmAttachmentUpload(
+    applicationId: string,
+    attachmentId: string,
+    payload: AttachmentConfirmRequest,
+  ) {
+    return requestJson<AttachmentConfirmResponse>(
+      `/me/applications/${encodeURIComponent(applicationId)}/attachments/${encodeURIComponent(attachmentId)}/confirm`,
       {
         method: "POST",
         body: JSON.stringify(payload),

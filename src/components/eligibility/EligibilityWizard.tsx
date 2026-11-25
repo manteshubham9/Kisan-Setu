@@ -249,6 +249,7 @@ export default function EligibilityWizard() {
           </h2>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">
             {t(`steps.${currentStep}.hint`)}
+            {currentStep === "districtCode" ? ` (${DISTRICT_LIST_STATUS})` : null}
           </p>
         </div>
 

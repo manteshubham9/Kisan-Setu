@@ -39,7 +39,7 @@ describe("ApiClient (mock MSW + http contract)", () => {
     expect(INDIAN_STATES_AND_UTS.length).toBe(36);
     expect(new Set(INDIAN_STATES_AND_UTS.map((s) => s.lgdCode)).size).toBe(36);
     expect(DISTRICTS_COMPLETE).toBe(false);
-    expect(DISTRICT_LIST_STATUS).toContain("INCOMPLETE");
+    expect(DISTRICT_LIST_STATUS).toContain("incomplete, not official");
 
     const client = await getApiClient();
     const states = await client.getStates();
@@ -50,26 +50,43 @@ describe("ApiClient (mock MSW + http contract)", () => {
     expect(ga?.coverageStatus).toBe("NOT_STARTED");
   });
 
-  it("supports dedicated POST /callback-requests and POST /me/applications/{id}/attachments", async () => {
+  it("supports dedicated POST /callback-requests and two-step signed attachment upload + confirm", async () => {
     const client = await getApiClient();
 
     const cb = await client.requestCallback({
-      contactPhone: "9876543210",
+      phone: "9876543210",
       preferredLanguage: "mr",
-      note: "Help with drip documents",
+      topic: "Help with drip documents",
       consentGiven: true,
-      retentionNote: "Deleted within 14 days",
     });
     expect(cb.status).toBe("QUEUED");
     expect(cb.retentionNote).toContain("14 days");
 
     const upload = await client.requestAttachmentUpload("app-sample-1", {
-      fileName: "receipt.jpg",
-      mimeType: "image/jpeg",
+      fileName: "receipt.pdf",
+      mimeType: "application/pdf",
       sizeBytes: 102400,
     });
     expect(upload.uploadUrl).toContain("signed-upload");
     expect(upload.attachmentId).toBeTruthy();
+
+    const etag = await client.uploadToSignedUrl(upload, new Blob(["pdf-bytes"]));
+    const confirmed = await client.confirmAttachmentUpload("app-sample-1", upload.attachmentId, {
+      fileName: "receipt.pdf",
+      mimeType: "application/pdf",
+      sizeBytes: 102400,
+      etag,
+    });
+    expect(confirmed.status).toBe("CONFIRMED");
+    expect(confirmed.mockUrl).toContain("receipt.pdf");
+
+    await expect(
+      client.requestAttachmentUpload("app-sample-1", {
+        fileName: "huge.pdf",
+        mimeType: "application/pdf",
+        sizeBytes: 5 * 1024 * 1024,
+      }),
+    ).rejects.toBeInstanceOf(ApiClientError);
   });
 
   it("handles OTP auth lifecycle and DPDP data export", async () => {

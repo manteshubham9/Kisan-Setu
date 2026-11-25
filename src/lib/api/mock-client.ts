@@ -208,6 +208,19 @@ export const mockApiClient: ApiClient = {
       () => httpApiClient.requestAttachmentUpload(id, payload),
       () => mockStore.requestAttachmentUpload(id, payload),
     ),
+  uploadToSignedUrl: async (signed, file) => {
+    const mode = process.env.NEXT_PUBLIC_API_MODE ?? "mock";
+    if (mode === "http") {
+      return httpApiClient.uploadToSignedUrl(signed, file);
+    }
+    await ensureMswReady();
+    return `"mock-etag-${signed.attachmentId}"`;
+  },
+  confirmAttachmentUpload: (id, attachmentId, payload) =>
+    runMock(
+      () => httpApiClient.confirmAttachmentUpload(id, attachmentId, payload),
+      () => mockStore.confirmAttachmentUpload(id, attachmentId, payload),
+    ),
   getUserChecklist: (schemeId) =>
     runMock(
       () => httpApiClient.getUserChecklist(schemeId),

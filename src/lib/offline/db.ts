@@ -3,7 +3,6 @@ import type {
   ChecklistStateValue,
   FarmerProfileInput,
   RulesetBundleResponse,
-  SavedProfile,
   SavedSchemeEntry,
   TrackedApplication,
 } from "../api/types";
@@ -28,11 +27,30 @@ export interface LocalChecklistRecord {
   updatedAt: string;
 }
 
-export interface HelperFarmerRecord {
+export interface EncryptedIndexedDbHelperRow {
   id: string;
-  profile: SavedProfile;
-  consentNote: string;
-  createdAt: string;
+  version: 2;
+  encrypted: boolean;
+  iv?: string;
+  ciphertext?: string;
+  plainRecord?: {
+    id: string;
+    label: string;
+    stateCode: string;
+    tenure?: FarmerProfileInput["tenure"];
+    landRange?: FarmerProfileInput["landRange"];
+    hasBankAccount?: FarmerProfileInput["hasBankAccount"];
+    consent: {
+      granted: true;
+      purpose: "ASSISTED_ELIGIBILITY";
+      textVersion: string;
+      recordedAt: string;
+    };
+    createdAt: string;
+    expiresAt: string;
+  };
+  expiresAt: string;
+  updatedAt: string;
 }
 
 class KisanSetuOfflineDb extends Dexie {
@@ -41,7 +59,7 @@ class KisanSetuOfflineDb extends Dexie {
   savedSchemes!: Table<SavedSchemeEntry, string>;
   checklists!: Table<LocalChecklistRecord, string>;
   applications!: Table<TrackedApplication, string>;
-  helperFarmers!: Table<HelperFarmerRecord, string>;
+  helperFarmers!: Table<EncryptedIndexedDbHelperRow, string>;
 
   constructor() {
     super("kisansetu_offline_v1");
@@ -53,6 +71,16 @@ class KisanSetuOfflineDb extends Dexie {
       applications: "id, schemeId, stage, updatedAt",
       helperFarmers: "id, createdAt",
     });
+    this.version(2)
+      .stores({
+        rulesets: "stateCode, rulesetVersion, cachedAt",
+        draftWizard: "id, updatedAt",
+        savedSchemes: "schemeId, slug, savedAt",
+        checklists: "schemeId, updatedAt",
+        applications: "id, schemeId, stage, updatedAt",
+        helperFarmers: "id, expiresAt, updatedAt",
+      })
+      .upgrade((tx) => tx.table("helperFarmers").clear());
   }
 }
 

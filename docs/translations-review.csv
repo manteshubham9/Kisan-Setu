@@ -1,0 +1,253 @@
+key,en,hi,mr,reviewer,status
+common.brandName,KisanSetu,किसानसेतु,किसानसेतू,,DRAFT - NEEDS REVIEW
+common.tagline,Farmer's Bridge to Verified Schemes,सत्यापित सरकारी योजनाओं तक किसान का सेतु,पडताळलेल्या सरकारी योजनांपर्यंत शेतकऱ्याचा पूल,,DRAFT - NEEDS REVIEW
+common.notGovtDisclaimer,Independent guided companion — not a government website. Applications are submitted only on official portals.,स्वतंत्र मार्गदर्शक साथी — यह सरकारी वेबसाइट नहीं है। आवेदन केवल आधिकारिक पोर्टल पर किए जाते हैं।,स्वतंत्र मार्गदर्शक साथीदार — ही सरकारी वेबसाइट नाही. अर्ज फक्त अधिकृत सरकारी पोर्टलवर सादर केले जातात.,,DRAFT - NEEDS REVIEW
+common.sampleModeBanner,Sample data — not real schemes. Switch NEXT_PUBLIC_API_MODE=http to connect a verified backend.,नमूना डेटा — वास्तविक योजनाएं नहीं। सत्यापित बैकएंड जोड़ने के लिए NEXT_PUBLIC_API_MODE=http सेट करें।,नमुना डेटा — खऱ्या योजना नाहीत. खरा सर्व्हर जोडण्यासाठी NEXT_PUBLIC_API_MODE=http वापरा.,,DRAFT - NEEDS REVIEW
+common.offlineBanner,"You are offline. Cached schemes, saved progress, and the eligibility wizard remain available.",आप ऑफलाइन हैं। सहेजी गई योजनाएं और पात्रता जांच अभी भी उपलब्ध हैं।,तुम्ही ऑफलाइन आहात. जतन केलेल्या योजना आणि पात्रता तपासणी अजूनही वापरता येते.,,DRAFT - NEEDS REVIEW
+common.outdoorMode,High-contrast outdoor mode,तेज़ धूप के लिए हाई-कॉन्ट्रास्ट मोड,उन्हात वाचण्यासाठी हाय-कॉन्ट्रास्ट मोड,,DRAFT - NEEDS REVIEW
+common.outdoorModeOn,Outdoor high contrast ON,आउटडोर मोड चालू,आउटडोअर मोड चालू,,DRAFT - NEEDS REVIEW
+common.outdoorModeOff,Outdoor high contrast OFF,आउटडोर मोड बंद,आउटडोअर मोड बंद,,DRAFT - NEEDS REVIEW
+common.languageLabel,Language,भाषा,भाषा,,DRAFT - NEEDS REVIEW
+common.draftBadge,DRAFT - NEEDS REVIEW,DRAFT - NEEDS REVIEW,DRAFT - NEEDS REVIEW,,DRAFT - NEEDS REVIEW
+common.draftTranslation,Draft translation,Draft translation,Draft translation,,DRAFT - NEEDS REVIEW
+common.loading,Loading information...,जानकारी लोड हो रही है...,माहिती लोड होत आहे...,,DRAFT - NEEDS REVIEW
+common.errorTitle,Something went wrong,कुछ गलत हो गया,काहीतरी चुकले,,DRAFT - NEEDS REVIEW
+common.errorRetry,Try again,पुनः प्रयास करें,पुन्हा प्रयत्न करा,,DRAFT - NEEDS REVIEW
+common.emptyTitle,Nothing to show yet,अभी दिखाने के लिए कुछ नहीं,अजून काही दाखवण्यासारखे नाही,,DRAFT - NEEDS REVIEW
+common.save,Save,सहेजें,जतन करा,,DRAFT - NEEDS REVIEW
+common.saved,Saved,सहेजा गया,जतन केले,,DRAFT - NEEDS REVIEW
+common.remove,Remove,हटाएं,काढा,,DRAFT - NEEDS REVIEW
+common.back,Back,पीछे,मागे,,DRAFT - NEEDS REVIEW
+common.next,Next,आगे,पुढे,,DRAFT - NEEDS REVIEW
+common.continue,Continue,जारी रखें,पुढे सुरू ठेवा,,DRAFT - NEEDS REVIEW
+common.skip,Skip for now,अभी छोड़ें,सध्या वगळा,,DRAFT - NEEDS REVIEW
+common.iDontKnow,I don't know,मुझे नहीं पता,मला माहित नाही,,DRAFT - NEEDS REVIEW
+common.close,Close,बंद करें,बंद करा,,DRAFT - NEEDS REVIEW
+common.print,Print summary,सारांश प्रिंट करें,सारांश प्रिंट करा,,DRAFT - NEEDS REVIEW
+common.share,Share summary,साझा करें,शेअर करा,,DRAFT - NEEDS REVIEW
+common.submit,Submit,जमा करें,सबमिट करा,,DRAFT - NEEDS REVIEW
+common.cancel,Cancel,रद्द करें,रद्द करा,,DRAFT - NEEDS REVIEW
+common.voiceSearch,Speak to search,बोलकर खोजें,बोलून शोधा,,DRAFT - NEEDS REVIEW
+common.voiceListening,Listening...,सुन रहे हैं...,ऐकत आहे...,,DRAFT - NEEDS REVIEW
+common.voiceUnsupported,Voice input is not supported in this browser,इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है,या ब्राउझरमध्ये आवाज शोध उपलब्ध नाही,,DRAFT - NEEDS REVIEW
+common.installApp,Install KisanSetu app,किसानसेतु ऐप इंस्टॉल करें,किसानसेतू अ‍ॅप इंस्टॉल करा,,DRAFT - NEEDS REVIEW
+common.helplineShort,Helpline,हेल्पलाइन,हेल्पलाइन,,DRAFT - NEEDS REVIEW
+common.preliminaryDisclaimer,Preliminary result. The department decides final eligibility.,प्रारंभिक जांच। अंतिम पात्रता संबंधित विभाग द्वारा तय की जाती है।,प्राथमिक तपासणी. अंतिम पात्रता संबंधित विभाग ठरवतो.,,DRAFT - NEEDS REVIEW
+common.estimateNotice,Estimate — not a guarantee. Actual release depends on verification and budget rules.,अनुमान — कोई गारंटी नहीं। वास्तविक लाभ विभागीय जांच पर निर्भर करता है।,अंदाज — हमी नाही. प्रत्यक्ष लाभ विभागीय पडताळणीवर अवलंबून असतो.,,DRAFT - NEEDS REVIEW
+common.selfReportedLabel,Self-reported by you,आपके द्वारा दर्ज,तुम्ही नोंदवलेले,,DRAFT - NEEDS REVIEW
+common.antiFraudWarning,"No official scheme asks you to pay an agent. Never share Aadhaar numbers, OTPs, or bank PINs.","कोई भी सरकारी योजना एजेंट को पैसे देने को नहीं कहती। आधार नंबर, ओटीपी या बैंक पिन साझा न करें।","कोणतीही सरकारी योजना एजंटला पैसे देण्यास सांगत नाही. आधार क्रमांक, ओटीपी किंवा बँक पिन शेअर करू नका.",,DRAFT - NEEDS REVIEW
+common.skipToMain,Skip to main content,मुख्य सामग्री पर जाएं,मुख्य मजकुरावर जा,,DRAFT - NEEDS REVIEW
+common.allStatesOption,All India (28 States & 8 UTs),संपूर्ण भारत (28 राज्य व 8 केंद्र शासित प्रदेश),संपूर्ण भारत (२८ राज्ये व ८ केंद्रशासित प्रदेश),,DRAFT - NEEDS REVIEW
+common.notVerifiedBanner,Not yet verified — excluded from eligibility checks until confirmed by a steward.,अभी सत्यापित नहीं — समीक्षक द्वारा पुष्टि तक पात्रता जांच से बाहर।,अद्याप पडताळलेले नाही — पडताळणी होईपर्यंत पात्रता तपासणीत समाविष्ट नाही.,,DRAFT - NEEDS REVIEW
+nav.home,Home,होम,मुख्यपृष्ठ,,DRAFT - NEEDS REVIEW
+nav.schemes,Schemes,योजनाएं,योजना,,DRAFT - NEEDS REVIEW
+nav.check,Check Eligibility,पात्रता जांच,पात्रता तपासा,,DRAFT - NEEDS REVIEW
+nav.states,States & UTs,राज्य व क्षेत्र,राज्ये व प्रदेश,,DRAFT - NEEDS REVIEW
+nav.help,Help,सहायता,मदत,,DRAFT - NEEDS REVIEW
+nav.trust,How We Verify,सत्यापन प्रक्रिया,पडताळणी पद्धत,,DRAFT - NEEDS REVIEW
+nav.coverage,Coverage,कवरेज,कव्हरेज,,DRAFT - NEEDS REVIEW
+nav.myAccount,My Space,मेरा खाता,माझे खाते,,DRAFT - NEEDS REVIEW
+nav.helperMode,Helper Mode,हेल्पर मोड,हेल्पर मोड,,DRAFT - NEEDS REVIEW
+trust.classes.VERIFIED,Verified,सत्यापित,पडताळलेले,,DRAFT - NEEDS REVIEW
+trust.classes.PRELIMINARY,Preliminary check,प्रारंभिक जांच,प्राथमिक तपासणी,,DRAFT - NEEDS REVIEW
+trust.classes.ESTIMATE,Estimate · not a guarantee,अनुमान · गारंटी नहीं,अंदाज · हमी नाही,,DRAFT - NEEDS REVIEW
+trust.classes.SELF_REPORTED,Self-reported by you,आपके द्वारा दर्ज,तुम्ही नोंदवलेले,,DRAFT - NEEDS REVIEW
+trust.classes.LIVE_CONFIRMED,Confirmed by portal,पोर्टल द्वारा पुष्ट,पोर्टलद्वारे पुष्टी,,DRAFT - NEEDS REVIEW
+trust.states.UNVERIFIED,Unverified draft,असत्यापित ड्राफ्ट,असत्यापित मसुदा,,DRAFT - NEEDS REVIEW
+trust.states.UNDER_REVIEW,Under review,समीक्षाधीन,तपासणी सुरू,,DRAFT - NEEDS REVIEW
+trust.states.VERIFIED,Verified,सत्यापित,पडताळलेले,,DRAFT - NEEDS REVIEW
+trust.states.STALE,Stale · needs re-check,पुराना · पुनः जांच आवश्यक,जुने · पुन्हा तपासणी गरजेची,,DRAFT - NEEDS REVIEW
+trust.states.WITHDRAWN,Withdrawn,वापस ली गई,मागे घेतलेले,,DRAFT - NEEDS REVIEW
+trust.verifiedMeta,Verified · {publisher} · {date},सत्यापित · {publisher} · {date},पडताळलेले · {publisher} · {date},,DRAFT - NEEDS REVIEW
+trust.liveMeta,Confirmed by {publisher} at {time},{publisher} द्वारा {time} पर पुष्ट,{publisher} कडून {time} वाजता पुष्टी,,DRAFT - NEEDS REVIEW
+trust.staleWarning,This scheme record passed its review date ({date}). Double-check on the official portal before applying.,इस योजना की समीक्षा तिथि ({date}) बीत चुकी है। आवेदन से पहले आधिकारिक पोर्टल पर जांचें।,या योजनेची पुनर्तपासणी तारीख ({date}) उलटली आहे. अर्ज करण्यापूर्वी अधिकृत पोर्टल तपासा.,,DRAFT - NEEDS REVIEW
+trust.viewSources,View source & dates ({count}),स्रोत व तिथि देखें ({count}),स्रोत व तारीख पहा ({count}),,DRAFT - NEEDS REVIEW
+trust.sourceDrawerTitle,Official Sources & Verification,आधिकारिक स्रोत व सत्यापन,अधिकृत स्रोत व पडताळणी,,DRAFT - NEEDS REVIEW
+trust.sourcePublisher,Publisher,प्रकाशक,प्रकाशक,,DRAFT - NEEDS REVIEW
+trust.sourceDocRef,Document reference,दस्तावेज़ संदर्भ,दस्तऐवज संदर्भ,,DRAFT - NEEDS REVIEW
+trust.sourceRetrieved,Last checked,अंतिम जांच,शेवटची तपासणी,,DRAFT - NEEDS REVIEW
+trust.openSource,Open official source,आधिकारिक स्रोत खोलें,अधिकृत स्रोत उघडा,,DRAFT - NEEDS REVIEW
+externalLink.leavingTitle,You are leaving KisanSetu,आप किसानसेतु से बाहर जा रहे हैं,तुम्ही किसानसेतू मधून बाहेर जात आहात,,DRAFT - NEEDS REVIEW
+externalLink.leavingBody,You are going to an official government site ({domain}). KisanSetu does not collect your application or charge any fee.,आप आधिकारिक सरकारी साइट ({domain}) पर जा रहे हैं। किसानसेतु आपका आवेदन एकत्र नहीं करता और कोई शुल्क नहीं लेता।,तुम्ही अधिकृत सरकारी वेबसाइट ({domain}) वर जात आहात. किसानसेतू तुमचा अर्ज घेत नाही किंवा शुल्क आकारत नाही.,,DRAFT - NEEDS REVIEW
+externalLink.blockedDomainTitle,Unverified external website,असत्यापित बाहरी वेबसाइट,असत्यापित बाह्य वेबसाइट,,DRAFT - NEEDS REVIEW
+externalLink.blockedDomainBody,"This link ({domain}) is not on our allowlisted government domain list. Proceed only if you trust the destination, or report it.",यह लिंक ({domain}) हमारी अनुमत सरकारी सूची में नहीं है।,हा दुवा ({domain}) आमच्या अधिकृत सरकारी यादीत नाही.,,DRAFT - NEEDS REVIEW
+externalLink.proceedOfficial,Continue to official site,आधिकारिक साइट पर जाएं,अधिकृत साइटवर जा,,DRAFT - NEEDS REVIEW
+externalLink.stayHere,Stay on KisanSetu,किसानसेतु पर रहें,किसानसेतू वर रहा,,DRAFT - NEEDS REVIEW
+externalLink.reportLink,Report suspicious link,संदिग्ध लिंक की रिपोर्ट करें,संशयास्पद लिंक कळवा,,DRAFT - NEEDS REVIEW
+home.heroTitle,"Find government schemes built for your farm, in plain words",अपने खेत के लिए सही सरकारी योजनाएं सरल भाषा में खोजें,तुमच्या शेतासाठी सरकारी योजना सोप्या भाषेत शोधा,,DRAFT - NEEDS REVIEW
+home.heroSubtitle,"Check preliminary eligibility in under 2 minutes without logging in. Clear reasons, document checklists, and official portal links.","बिना लॉगिन किए 2 मिनट में प्रारंभिक पात्रता जांचें। स्पष्ट कारण, दस्तावेज़ सूची और आधिकारिक लिंक।","लॉगिन न करता २ मिनिटांत प्राथमिक पात्रता तपासा. स्पष्ट कारणे, कागदपत्र यादी आणि अधिकृत दुवे.",,DRAFT - NEEDS REVIEW
+home.searchPlaceholder,"Search by crop, irrigation, insurance, or scheme name...","फसल, सिंचाई, बीमा या योजना का नाम खोजें...","पीक, सिंचन, विमा किंवा योजनेचे नाव शोधा...",,DRAFT - NEEDS REVIEW
+home.searchButton,Search,खोजें,शोधा,,DRAFT - NEEDS REVIEW
+home.ctaFindForMe,Find schemes for me,मेरे लिए योजनाएं खोजें,माझ्यासाठी योजना शोधा,,DRAFT - NEEDS REVIEW
+home.ctaCheckEligibility,Check my eligibility,पात्रता जांचें,पात्रता तपासा,,DRAFT - NEEDS REVIEW
+home.ctaBrowseByNeed,Browse by need,जरूरत के अनुसार देखें,गरजेनुसार पहा,,DRAFT - NEEDS REVIEW
+home.stateLabel,Your State or UT,आपका राज्य या केंद्र शासित प्रदेश,तुमचे राज्य किंवा केंद्रशासित प्रदेश,,DRAFT - NEEDS REVIEW
+home.closingSoonTitle,Closing soon or active windows,शीघ्र बंद होने वाली योजनाएं,लवकरच बंद होणाऱ्या योजना,,DRAFT - NEEDS REVIEW
+home.resumeCardTitle,Pick up where you left off,पिछली गतिविधि से जारी रखें,मागील टप्प्यावरून पुढे सुरू ठेवा,,DRAFT - NEEDS REVIEW
+home.resumeCheckCta,Resume eligibility check,पात्रता जांच जारी रखें,पात्रता तपासणी सुरू ठेवा,,DRAFT - NEEDS REVIEW
+home.resumeAppsCta,Open my tracked applications,मेरे आवेदन देखें,माझे अर्ज पहा,,DRAFT - NEEDS REVIEW
+home.trustStripTitle,What Verified means on KisanSetu,सत्यापित का अर्थ क्या है,पडताळलेले म्हणजे काय,,DRAFT - NEEDS REVIEW
+home.trustStripBody,Every verified fact links to an official circular or portal with a check date. We never invent data or charge fees.,हर तथ्य आधिकारिक दस्तावेज़ और जांच तिथि से जुड़ा है।,प्रत्येक माहिती अधिकृत शासन निर्णय व तपासणी तारखेशी जोडलेली आहे.,,DRAFT - NEEDS REVIEW
+home.learnTrustCta,See how we verify & state coverage,सत्यापन और राज्य कवरेज देखें,पडताळणी व राज्य कव्हरेज पहा,,DRAFT - NEEDS REVIEW
+home.needCategoriesTitle,Browse by farmer need,जरूरत के अनुसार चुनें,शेतकरी गरजेनुसार निवडा,,DRAFT - NEEDS REVIEW
+home.needIncome,Income support,आय सहायता,उत्पन्न सहाय्य,,DRAFT - NEEDS REVIEW
+home.needIrrigation,Irrigation & water,सिंचाई व जल,सिंचन व पाणी,,DRAFT - NEEDS REVIEW
+home.needMechanization,Tools & tractors,कृषि यंत्र,यंत्रसामग्री व ट्रॅक्टर,,DRAFT - NEEDS REVIEW
+home.needInsurance,Crop insurance,फसल बीमा,पीक विमा,,DRAFT - NEEDS REVIEW
+home.needAllied,Dairy & allied,डेयरी व पशुपालन,दुग्धव्यवसाय व पूरक,,DRAFT - NEEDS REVIEW
+home.needTenant,Tenant & landless,बटाईदार व भूमिहीन,कुळ व भूमिहीन,,DRAFT - NEEDS REVIEW
+schemes.pageTitle,Explore Schemes,योजनाएं खोजें,योजना शोधा,,DRAFT - NEEDS REVIEW
+schemes.pageSubtitle,"Filter verified schemes by state, level, sector, and farmer type.","राज्य, स्तर, क्षेत्र और किसान श्रेणी के अनुसार फ़िल्टर करें।","राज्य, स्तर, क्षेत्र आणि शेतकरी प्रकारानुसार निवडा.",,DRAFT - NEEDS REVIEW
+schemes.searchLabel,Search schemes,योजना खोजें,योजना शोधा,,DRAFT - NEEDS REVIEW
+schemes.filtersTitle,Filter schemes,फ़िल्टर,फिल्टर,,DRAFT - NEEDS REVIEW
+schemes.clearFilters,Clear all,साफ़ करें,सर्व साफ करा,,DRAFT - NEEDS REVIEW
+schemes.levelLabel,Level,स्तर,स्तर,,DRAFT - NEEDS REVIEW
+schemes.sectorLabel,Sector,क्षेत्र,क्षेत्र,,DRAFT - NEEDS REVIEW
+schemes.benefitTypeLabel,Benefit type,लाभ प्रकार,लाभ प्रकार,,DRAFT - NEEDS REVIEW
+schemes.farmerTypeLabel,Farmer type,किसान प्रकार,शेतकरी प्रकार,,DRAFT - NEEDS REVIEW
+schemes.statusLabel,Window status,स्थिति,स्थिती,,DRAFT - NEEDS REVIEW
+schemes.deadlineLabel,Has upcoming deadline,आगामी अंतिम तिथि,अंतिम मुदत असलेले,,DRAFT - NEEDS REVIEW
+schemes.resultsCount,"{count, plural, =0 {No verified schemes matched} one {# verified scheme matched} other {# verified schemes matched}}",{count} सत्यापित योजनाएं मिलीं,{count} पडताळलेल्या योजना सापडल्या,,DRAFT - NEEDS REVIEW
+schemes.unverifiedNote,{count} record(s) in this scope are not yet verified and excluded from eligibility checks.,इस श्रेणी में {count} रिकॉर्ड अभी सत्यापित नहीं हैं और जांच में शामिल नहीं हैं।,या गटातील {count} नोंदी अद्याप पडताळलेल्या नाहीत व पात्रता तपासणीत नाहीत.,,DRAFT - NEEDS REVIEW
+schemes.showUnverifiedToggle,Show unverified records (with warning),असत्यापित रिकॉर्ड दिखाएं (चेतावनी सहित),अपडताळलेल्या नोंदी दाखवा (इशाऱ्यासह),,DRAFT - NEEDS REVIEW
+schemes.honestEmptyTitle,"We have not yet verified schemes matching ""{query}"" in this area.","""{query}"" के लिए अभी कोई सत्यापित योजना नहीं मिली।","""{query}"" साठी अद्याप पडताळलेल्या योजना सापडल्या नाहीत.",,DRAFT - NEEDS REVIEW
+schemes.honestEmptyBody,"Here is what applies statewide or nationally, or check live state coverage.",राज्य और राष्ट्रीय योजनाएं या राज्य कवरेज देखें।,राज्य किंवा राष्ट्रीय योजना आणि राज्य कव्हरेज पहा.,,DRAFT - NEEDS REVIEW
+schemes.loadMore,Load more schemes,और योजनाएं लोड करें,अधिक योजना लोड करा,,DRAFT - NEEDS REVIEW
+schemes.deadlineLabelShort,Deadline: {date},अंतिम तिथि: {date},अंतिम तारीख: {date},,DRAFT - NEEDS REVIEW
+schemes.ongoingLabel,Ongoing,निरंतर चालू,सतत सुरू,,DRAFT - NEEDS REVIEW
+schemes.viewDetail,Understand & check,विवरण व जांच,तपशील व तपासणी,,DRAFT - NEEDS REVIEW
+schemeDetail.summary30s,30-second plain summary,30 सेकंड का सरल सारांश,३० सेकंदांचा सोपा सारांश,,DRAFT - NEEDS REVIEW
+schemeDetail.playAudio,Listen to summary,सारांश सुनें,सारांश ऐका,,DRAFT - NEEDS REVIEW
+schemeDetail.pauseAudio,Pause audio,ऑडियो रोकें,ऑडिओ थांबवा,,DRAFT - NEEDS REVIEW
+schemeDetail.checkQualifyCta,Check if I may qualify,पात्रता जांचें,मी पात्र ठरू शकतो का ते तपासा,,DRAFT - NEEDS REVIEW
+schemeDetail.applyGuideCta,How to apply officially,आधिकारिक आवेदन विधि,अधिकृत अर्ज कसा करावा,,DRAFT - NEEDS REVIEW
+schemeDetail.reportError,Report an error,त्रुटि की रिपोर्ट करें,चूक कळवा,,DRAFT - NEEDS REVIEW
+schemeDetail.tabs.overview,Overview,सारांश,सारांश,,DRAFT - NEEDS REVIEW
+schemeDetail.tabs.eligibility,Eligibility,पात्रता,पात्रता,,DRAFT - NEEDS REVIEW
+schemeDetail.tabs.benefits,Benefits,लाभ गणना,लाभ अंदाज,,DRAFT - NEEDS REVIEW
+schemeDetail.tabs.documents,Documents,दस्तावेज़,कागदपत्रे,,DRAFT - NEEDS REVIEW
+schemeDetail.tabs.apply,How to apply,आवेदन कैसे करें,अर्ज प्रक्रिया,,DRAFT - NEEDS REVIEW
+schemeDetail.tabs.faq,FAQ,सवाल-जवाब,नेहमीचे प्रश्न,,DRAFT - NEEDS REVIEW
+schemeDetail.tabs.sources,Sources & history,स्रोत व इतिहास,स्रोत व इतिहास,,DRAFT - NEEDS REVIEW
+schemeDetail.factsHeading,Verified scheme facts,सत्यापित तथ्य,पडताळलेले तपशील,,DRAFT - NEEDS REVIEW
+schemeDetail.rulesHeading,Who this scheme is for,पात्रता नियम,पात्रता नियम,,DRAFT - NEEDS REVIEW
+schemeDetail.versionHistoryHeading,Change history,बदलाव इतिहास,बदल इतिहास,,DRAFT - NEEDS REVIEW
+schemeDetail.calculatorHeading,Benefit Estimator,लाभ अनुमानक,लाभ अंदाजक,,DRAFT - NEEDS REVIEW
+schemeDetail.calcCeilingLabel,Scheme ceiling,अधिकतम सीमा,कमाल मर्यादा,,DRAFT - NEEDS REVIEW
+schemeDetail.calcRangeResult,Estimated range,अनुमानित राशि,अंदाजित लाभ,,DRAFT - NEEDS REVIEW
+schemeDetail.calcFormulaLabel,Formula used,उपयोग किया गया सूत्र,वापरलेले सूत्र,,DRAFT - NEEDS REVIEW
+schemeDetail.calcAssumptionsLabel,Assumptions,मान्यताएं,गृहीतके,,DRAFT - NEEDS REVIEW
+schemeDetail.calcCashFlowLabel,Cash-flow timeline (spend vs. credit),नकदी प्रवाह समयरेखा,खर्च व जमा वेळापत्रक,,DRAFT - NEEDS REVIEW
+schemeDetail.checklistHeading,Document preparation checklist,दस्तावेज़ तैयारी सूची,कागदपत्र तयारी यादी,,DRAFT - NEEDS REVIEW
+schemeDetail.checklistReadiness,Readiness: {ready} of {total} required documents marked ready,तैयारी: {total} में से {ready} आवश्यक दस्तावेज़ तैयार,तयारी: {total} पैकी {ready} आवश्यक कागदपत्रे तयार,,DRAFT - NEEDS REVIEW
+schemeDetail.checklistCombinedLink,View combined checklist across saved schemes,सहेजी योजनाओं की संयुक्त सूची देखें,जतन केलेल्या योजनांची एकत्रित यादी पहा,,DRAFT - NEEDS REVIEW
+schemeDetail.docWhereToGet,Where to get it,कहां से प्राप्त करें,कुठे मिळेल,,DRAFT - NEEDS REVIEW
+schemeDetail.docTime,Typical time,अनुमानित समय,लागणारा वेळ,,DRAFT - NEEDS REVIEW
+schemeDetail.docCost,Typical cost,अनुमानित शुल्क,अंदाजे खर्च,,DRAFT - NEEDS REVIEW
+schemeDetail.docValidity,Validity,वैधता,वैधता,,DRAFT - NEEDS REVIEW
+schemeDetail.docMistakes,Common mistakes to avoid,सामान्य गलतियां,टाळायच्या चुका,,DRAFT - NEEDS REVIEW
+schemeDetail.docStateHave,Have it,उपलब्ध,आहे,,DRAFT - NEEDS REVIEW
+schemeDetail.docStateNeed,Need it,आवश्यक,हवे आहे,,DRAFT - NEEDS REVIEW
+schemeDetail.docStateApplied,Applied,आवेदन किया,अर्ज केला,,DRAFT - NEEDS REVIEW
+schemeDetail.applyOnlineTrack,Online application steps,ऑनलाइन आवेदन चरण,ऑनलाइन अर्ज टप्पे,,DRAFT - NEEDS REVIEW
+schemeDetail.applyOfflineTrack,Offline / office steps,ऑफलाइन / कार्यालय चरण,ऑफलाइन / कार्यालयीन टप्पे,,DRAFT - NEEDS REVIEW
+schemeDetail.openOfficialPortal,Open official portal,आधिकारिक पोर्टल खोलें,अधिकृत पोर्टल उघडा,,DRAFT - NEEDS REVIEW
+schemeDetail.iHaveApplied,I have applied — track this,मैंने आवेदन किया है — ट्रैक करें,मी अर्ज केला आहे — नोंद ठेवा,,DRAFT - NEEDS REVIEW
+schemeDetail.reportDialogTitle,Report an error or suspicious link,त्रुटि या संदिग्ध लिंक की रिपोर्ट करें,चूक किंवा संशयास्पद दुवा कळवा,,DRAFT - NEEDS REVIEW
+schemeDetail.reportDescription,"Describe what looks outdated, unclear, or suspicious",गलत जानकारी या संदिग्ध लिंक का विवरण लिखें,काय चुकीचे किंवा संशयास्पद वाटते ते लिहा,,DRAFT - NEEDS REVIEW
+schemeDetail.reportSuccess,Thank you. Your report has been queued for steward review.,धन्यवाद। आपकी रिपोर्ट समीक्षा कतार में दर्ज हो गई है।,धन्यवाद. तुमची नोंद तपासणीसाठी पाठवली आहे.,,DRAFT - NEEDS REVIEW
+wizard.title,Check Preliminary Eligibility,प्रारंभिक पात्रता जांच,प्राथमिक पात्रता तपासणी,,DRAFT - NEEDS REVIEW
+wizard.stepProgress,Step {current} of {total},चरण {current} / {total},टप्पा {current} / {total},,DRAFT - NEEDS REVIEW
+wizard.offlineReady,Offline ruleset ready for {state} — works without internet,{state} के लिए ऑफलाइन नियम तैयार — बिना इंटरनेट काम करता है,{state} साठी ऑफलाइन नियम तयार — इंटरनेटशिवाय चालते,,DRAFT - NEEDS REVIEW
+wizard.saveProgressNote,Your answers stay on this device unless you choose to save to an account.,"जब तक आप लॉगिन नहीं करते, उत्तर केवल आपके फोन पर रहते हैं।",तुम्ही लॉगिन करेपर्यंत तुमची उत्तरे फक्त या उपकरणावर राहतात.,,DRAFT - NEEDS REVIEW
+wizard.seeResultsNow,See results with answers so far,अब तक के उत्तरों से परिणाम देखें,आतापर्यंतच्या उत्तरांवरून निकाल पहा,,DRAFT - NEEDS REVIEW
+wizard.steps.stateCode.question,Which State or Union Territory do you farm in?,आप किस राज्य या केंद्र शासित प्रदेश में खेती करते हैं?,तुम्ही कोणत्या राज्यात किंवा केंद्रशासित प्रदेशात शेती करता?,,DRAFT - NEEDS REVIEW
+wizard.steps.stateCode.hint,"Helps match central, state, and local schemes.",सही योजनाएं चुनने के लिए।,योग्य योजना निवडण्यासाठी.,,DRAFT - NEEDS REVIEW
+wizard.steps.districtCode.question,Which district is your farm or activity in?,आपका जिला कौन सा है?,तुमचा जिल्हा कोणता आहे?,,DRAFT - NEEDS REVIEW
+wizard.steps.districtCode.hint,Optional — skips safely if your district is not listed.,वैकल्पिक — न मिलने पर छोड़ सकते हैं।,ऐच्छिक — नसल्यास वगळू शकता.,,DRAFT - NEEDS REVIEW
+wizard.steps.farmerType.question,What best describes your main farming activity?,आपकी मुख्य कृषि गतिविधि क्या है?,तुमचा मुख्य शेती व्यवसाय कोणता?,,DRAFT - NEEDS REVIEW
+wizard.steps.farmerType.hint,Pick the closest fit or choose I don't know.,सबसे उपयुक्त विकल्प चुनें।,सर्वात जवळचा पर्याय निवडा.,,DRAFT - NEEDS REVIEW
+wizard.steps.tenure.question,What is your land relationship?,भूमि स्वामित्व स्थिति क्या है?,जमीन मालकीचा प्रकार कोणता?,,DRAFT - NEEDS REVIEW
+wizard.steps.tenure.hint,"Many schemes treat owners, joint family holders, and tenant cultivators differently.","मालिक, संयुक्त परिवार और बटाईदार के लिए नियम अलग होते हैं।","स्वतःची, संयुक्त कुटुंब किंवा कुळ जमिनीसाठी नियम वेगळे असतात.",,DRAFT - NEEDS REVIEW
+wizard.steps.landRange.question,How much agricultural land do you cultivate?,आप कितनी कृषि भूमि पर खेती करते हैं?,तुम्ही किती शेतजमिनीवर शेती करता?,,DRAFT - NEEDS REVIEW
+wizard.steps.landRange.hint,Approximate range is enough.,अनुमानित सीमा चुनें।,अंदाजे क्षेत्र निवडा.,,DRAFT - NEEDS REVIEW
+wizard.steps.crops.question,Which crops or allied activities do you do?,आप कौन सी फसलें या संबद्ध कार्य करते हैं?,तुम्ही कोणती पिके किंवा पूरक व्यवसाय करता?,,DRAFT - NEEDS REVIEW
+wizard.steps.crops.hint,Select all that apply.,एक से अधिक चुनें।,लागू असलेले सर्व निवडा.,,DRAFT - NEEDS REVIEW
+wizard.steps.socialCategory.question,Social category (optional),सामाजिक वर्ग (वैकल्पिक),सामाजिक प्रवर्ग (ऐच्छिक),,DRAFT - NEEDS REVIEW
+wizard.steps.socialCategory.hint,Why we ask: some schemes give higher subsidy ceilings or priority quotas for SC/ST/OBC farmers. You can skip this safely.,क्यों पूछते हैं: कुछ योजनाओं में SC/ST/OBC के लिए अतिरिक्त सब्सिडी होती है। छोड़ सकते हैं।,का विचारतो: SC/ST/OBC साठी काही योजनांत जास्त अनुदान असते. वगळू शकता.,,DRAFT - NEEDS REVIEW
+wizard.steps.gender.question,Gender (optional),लिंग (वैकल्पिक),लिंग (ऐच्छिक),,DRAFT - NEEDS REVIEW
+wizard.steps.gender.hint,Why we ask: women farmers and SHG members qualify for extra subsidy provisions in several schemes. You can skip this safely.,क्यों पूछते हैं: महिला किसानों व SHG सदस्यों के लिए विशेष प्रावधान होते हैं। छोड़ सकते हैं।,का विचारतो: महिला शेतकरी व बचत गटांसाठी खास तरतुदी असतात. वगळू शकता.,,DRAFT - NEEDS REVIEW
+wizard.steps.ageBand.question,Age group (optional),आयु वर्ग (वैकल्पिक),वयोगट (ऐच्छिक),,DRAFT - NEEDS REVIEW
+wizard.steps.ageBand.hint,Why we ask: pension and youth-agri schemes have age brackets.,पेंशन व युवा योजनाओं के लिए।,पेन्शन आणि युवा योजनांसाठी.,,DRAFT - NEEDS REVIEW
+wizard.steps.hasBankAccount.question,Do you have an active bank account (Aadhaar-seeded)?,क्या आपका सक्रिय बैंक खाता (आधार से जुड़ा) है?,तुमचे आधार-संलग्न सक्रिय बँक खाते आहे का?,,DRAFT - NEEDS REVIEW
+wizard.steps.hasBankAccount.hint,Yes / No / Unsure only — we NEVER ask for your Aadhaar number or bank account number.,केवल हां/नहीं — हम कभी आधार या बैंक खाता नंबर नहीं मांगते।,फक्त होय/नाही — आम्ही कधीही आधार किंवा बँक खाते क्रमांक विचारत नाही.,,DRAFT - NEEDS REVIEW
+wizard.steps.incomeBand.question,Approximate annual household income band (optional),वार्षिक पारिवारिक आय सीमा (वैकल्पिक),वार्षिक कौटुंबिक उत्पन्न गट (ऐच्छिक),,DRAFT - NEEDS REVIEW
+wizard.steps.incomeBand.hint,Why we ask: a few welfare schemes exclude higher income taxpayers. You can skip this safely.,क्यों पूछते हैं: कुछ योजनाएं आय सीमा देखती हैं। छोड़ सकते हैं।,का विचारतो: काही कल्याण योजना उत्पन्नावर आधारित असतात. वगळू शकता.,,DRAFT - NEEDS REVIEW
+results.title,Your Preliminary Eligibility Results,प्रारंभिक पात्रता परिणाम,तुमचे प्राथमिक पात्रता निकाल,,DRAFT - NEEDS REVIEW
+results.rulesetMeta,Evaluated with ruleset {version},नियम संस्करण {version} से जांच,नियम आवृत्ती {version} नुसार तपासणी,,DRAFT - NEEDS REVIEW
+results.editAnswers,Edit my answers,उत्तर बदलें,उत्तरे बदला,,DRAFT - NEEDS REVIEW
+results.groups.LIKELY,Likely matches,संभावित उपयुक्त योजनाएं,योग्य ठरू शकणाऱ्या योजना,,DRAFT - NEEDS REVIEW
+results.groups.MAYBE,May qualify — needs more details,संभव — अतिरिक्त जानकारी चाहिए,शक्य — अधिक माहिती आवश्यक,,DRAFT - NEEDS REVIEW
+results.groups.ALMOST,Almost there — missing a single step,लगभग उपयुक्त — एक कदम बाकी,जवळपास पात्र — एक टप्पा बाकी,,DRAFT - NEEDS REVIEW
+results.groups.NOT_ELIGIBLE,Not a match on given info,दी गई जानकारी पर उपयुक्त नहीं,दिलेल्या माहितीनुसार जुळत नाही,,DRAFT - NEEDS REVIEW
+results.groups.CANNOT_TELL,Cannot tell yet,अभी तय नहीं हो सका,सध्या सांगता येत नाही,,DRAFT - NEEDS REVIEW
+results.whatYouCanDo,What you can do instead,आप क्या कर सकते हैं,तुम्ही पुढे काय करू शकता,,DRAFT - NEEDS REVIEW
+results.tenantAltNote,"Consider allied-sector grants (dairy, poultry, fisheries) and tenant-friendly state schemes.","डेयरी, पशुपालन और बटाईदार-अनुकूल राज्य योजनाएं देखें।","दुग्धव्यवसाय, कुक्कुटपालन व कुळ-अनुकूल राज्य योजना पहा.",,DRAFT - NEEDS REVIEW
+results.reasonsHeading,Why this result,परिणाम के कारण,निकालाची कारणे,,DRAFT - NEEDS REVIEW
+results.missingHeading,Missing details,अनुपलब्ध जानकारी,अपूर्ण माहिती,,DRAFT - NEEDS REVIEW
+results.addToApplications,Track application,आवेदन ट्रैक करें,अर्ज नोंदवा,,DRAFT - NEEDS REVIEW
+results.openChecklist,Document checklist,दस्तावेज़ सूची,कागदपत्र यादी,,DRAFT - NEEDS REVIEW
+results.openCalculator,Estimate benefit,लाभ गणना,लाभ अंदाज,,DRAFT - NEEDS REVIEW
+statesPage.title,Coverage Across 28 States & 8 Union Territories,28 राज्य व 8 केंद्र शासित प्रदेश कवरेज,२८ राज्ये व ८ केंद्रशासित प्रदेश कव्हरेज,,DRAFT - NEEDS REVIEW
+statesPage.subtitle,We publish honest verification counts with clear denominators instead of claiming full national coverage.,हम अधूरे डेटा को छिपाते नहीं — हर राज्य की सत्यापन संख्या प्रकाशित है।,प्रत्येक राज्याची पडताळलेली संख्या एकूण माहितीसह प्रामाणिकपणे दाखवली जाते.,,DRAFT - NEEDS REVIEW
+statesPage.status.NOT_STARTED,Not started,शुरू नहीं हुआ,सुरू नाही,,DRAFT - NEEDS REVIEW
+statesPage.status.INVENTORY_COMPLETE,Inventory complete,सूची तैयार,यादी पूर्ण,,DRAFT - NEEDS REVIEW
+statesPage.status.PARTIALLY_VERIFIED,Partially verified,आंशिक रूप से सत्यापित,अंशतः पडताळलेले,,DRAFT - NEEDS REVIEW
+statesPage.status.CORE_SCHEMES_VERIFIED,Core schemes verified,मुख्य योजनाएं सत्यापित,मुख्य योजना पडताळल्या,,DRAFT - NEEDS REVIEW
+statesPage.status.COMPREHENSIVELY_REVIEWED,Comprehensively reviewed,पूर्ण समीक्षा,संपूर्ण पुनरावलोकन,,DRAFT - NEEDS REVIEW
+statesPage.verifiedOf,{verified} of {total} inventoried schemes verified,{total} में से {verified} योजनाएं सत्यापित,{total} पैकी {verified} योजना पडताळल्या,,DRAFT - NEEDS REVIEW
+statesPage.officesHeading,Verified facilitation centres (CSC / KVK / Block),सत्यापित सहायता केंद्र (CSC / KVK / ब्लॉक),पडताळलेली मदत केंद्रे (CSC / KVK / तालुका),,DRAFT - NEEDS REVIEW
+statesPage.helplinesHeading,State & central helplines,राज्य व केंद्रीय हेल्पलाइन,राज्य व केंद्रीय हेल्पलाइन,,DRAFT - NEEDS REVIEW
+auth.title,Sign in to save across devices,सभी डिवाइस पर सहेजने के लिए साइन इन करें,इतर उपकरणांवर जतन करण्यासाठी साइन इन करा,,DRAFT - NEEDS REVIEW
+auth.subtitle,Optional — discovery and eligibility checks always work without login.,वैकल्पिक — बिना लॉगिन खोज व पात्रता जांच हमेशा काम करती है।,ऐच्छिक — लॉगिनशिवायही योजना शोध व तपासणी सुरू राहते.,,DRAFT - NEEDS REVIEW
+auth.phoneLabel,10-digit mobile number,10 अंकों का मोबाइल नंबर,१० अंकी मोबाइल क्रमांक,,DRAFT - NEEDS REVIEW
+auth.requestOtp,Send OTP,ओटीपी भेजें,ओटीपी पाठवा,,DRAFT - NEEDS REVIEW
+auth.otpLabel,6-digit OTP,6 अंकों का ओटीपी,६ अंकी ओटीपी,,DRAFT - NEEDS REVIEW
+auth.verifyOtp,Verify & sign in,सत्यापित करें,पडताळणी करा,,DRAFT - NEEDS REVIEW
+auth.logout,Sign out,साइन आउट,साइन आउट,,DRAFT - NEEDS REVIEW
+auth.noSensitiveNote,We only ask for your mobile number for KisanSetu sign-in — never Aadhaar or government portal OTPs.,हम केवल किसानसेतु लॉगिन के लिए मोबाइल नंबर पूछते हैं — कभी आधार या सरकारी ओटीपी नहीं।,फक्त किसानसेतू साइन-इनसाठी मोबाइल क्रमांक घेतला जातो — आधार किंवा सरकारी ओटीपी कधीही नाही.,,DRAFT - NEEDS REVIEW
+me.dashboardTitle,My KisanSetu Space,मेरा किसानसेतु डैशबोर्ड,माझे किसानसेतू खाते,,DRAFT - NEEDS REVIEW
+me.profilesTitle,Farmer Profiles,किसान प्रोफ़ाइल,शेतकरी प्रोफाइल,,DRAFT - NEEDS REVIEW
+me.savedTitle,Saved Schemes,सहेजी गई योजनाएं,जतन केलेल्या योजना,,DRAFT - NEEDS REVIEW
+me.applicationsTitle,My Applications,मेरे आवेदन,माझे अर्ज,,DRAFT - NEEDS REVIEW
+me.remindersTitle,Reminders,रिमाइंडर,स्मरणपत्रे,,DRAFT - NEEDS REVIEW
+me.consentsTitle,Privacy & Consent Controls,सहमति नियंत्रण,संमती नियंत्रण,,DRAFT - NEEDS REVIEW
+me.settingsTitle,Settings & Data Rights (DPDP),सेटिंग्स व डेटा अधिकार (DPDP),सेटिंग्ज व डेटा हक्क (DPDP),,DRAFT - NEEDS REVIEW
+me.exportData,Download my data (JSON),मेरा डेटा डाउनलोड करें (JSON),माझा डेटा डाउनलोड करा (JSON),,DRAFT - NEEDS REVIEW
+me.deleteAccount,Delete my account & all data,मेरा खाता व सारा डेटा हटाएं,माझे खाते व सर्व डेटा हटवा,,DRAFT - NEEDS REVIEW
+me.stages.SAVED,Saved,सहेजा गया,जतन केले,,DRAFT - NEEDS REVIEW
+me.stages.PREPARING,Preparing documents,दस्तावेज़ तैयारी,कागदपत्र तयारी,,DRAFT - NEEDS REVIEW
+me.stages.APPLIED,Applied,आवेदन किया,अर्ज सादर,,DRAFT - NEEDS REVIEW
+me.stages.UNDER_PROCESS,Under process,प्रक्रियाधीन,प्रक्रियेत,,DRAFT - NEEDS REVIEW
+me.stages.APPROVED,Sanctioned (Self-reported),स्वीकृत (स्व-दर्ज),मंजूर (स्व-नोंदणी),,DRAFT - NEEDS REVIEW
+me.stages.REJECTED,Rejected,अस्वीकृत,नाकारले,,DRAFT - NEEDS REVIEW
+me.stages.PAID,Benefit paid,राशि प्राप्त,रक्कम जमा,,DRAFT - NEEDS REVIEW
+me.stages.WITHDRAWN,Withdrawn,वापस लिया,मागे घेतले,,DRAFT - NEEDS REVIEW
+me.rejectionHelperTitle,Common rejection fixes,अस्वीकृति सुधार मार्गदर्शिका,नाकारलेले अर्ज दुरुस्ती मदत,,DRAFT - NEEDS REVIEW
+me.proofUploadLabel,Attach application receipt photo name (optional local reference),रसीद फोटो का नाम जोड़ें (वैकल्पिक संदर्भ),पावती फोटोचे नाव जोडा (ऐच्छिक संदर्भ),,DRAFT - NEEDS REVIEW
+helper.title,Assisted Mode (CSC / Krishi Mitra / Family Helper),हेल्पर मोड (CSC / कृषि मित्र),हेल्पर मोड (CSC / कृषी मित्र),,DRAFT - NEEDS REVIEW
+helper.subtitle,"Record farmer consent before storing their details, run quick eligibility checks, and print a one-page summary.","किसान की सहमति दर्ज करें, जांच करें और एक पृष्ठ का सारांश प्रिंट करें।","शेतकऱ्याची संमती नोंदवा, पात्रता तपासा आणि १-पानाचा सारांश प्रिंट करा.",,DRAFT - NEEDS REVIEW
+helper.addFarmerTitle,Add a farmer with consent,सहमति के साथ किसान जोड़ें,संमतीसह शेतकरी जोडा,,DRAFT - NEEDS REVIEW
+helper.consentCheckbox,The farmer has given informed consent to enter and store these details for scheme checking.,किसान ने जांच के लिए विवरण दर्ज करने की सहमति दी है।,शेतकऱ्याने तपासणीसाठी माहिती नोंदवण्याची संमती दिली आहे.,,DRAFT - NEEDS REVIEW
+helper.consentRequiredError,Farmer consent must be checked before saving.,सहेजने से पहले सहमति आवश्यक है।,जतन करण्यापूर्वी संमती आवश्यक आहे.,,DRAFT - NEEDS REVIEW
+helper.printSummary,Print 1-page farmer summary,1-पृष्ठ सारांश प्रिंट करें,१-पानाचा सारांश प्रिंट करा,,DRAFT - NEEDS REVIEW
+help.title,"Help, Contacts & Reporting","सहायता, संपर्क व रिपोर्ट","मदत, संपर्क व तक्रार",,DRAFT - NEEDS REVIEW
+help.contactsTitle,Verified official helplines,आधिकारिक हेल्पलाइन,अधिकृत हेल्पलाइन,,DRAFT - NEEDS REVIEW
+help.faqTitle,Common farmer questions,सामान्य प्रश्न,नेहमीचे प्रश्न,,DRAFT - NEEDS REVIEW
+help.callbackTitle,Request a free partner callback,निःशुल्क कॉलबैक अनुरोध,मोफत कॉलबॅक विनंती,,DRAFT - NEEDS REVIEW
+help.grievanceTitle,Official grievance guidance,शिकायत मार्गदर्शन,अधिकृत तक्रार मार्गदर्शन,,DRAFT - NEEDS REVIEW
+help.reportFormTitle,Report an error or suspicious site,त्रुटि या संदिग्ध साइट की रिपोर्ट,चूक किंवा संशयास्पद साइट कळवा,,DRAFT - NEEDS REVIEW
+trustPage.title,How KisanSetu Verifies Information,किसानसेतु जानकारी कैसे सत्यापित करता है,किसानसेतू माहिती कशी पडताळते,,DRAFT - NEEDS REVIEW
+trustPage.subtitle,"Five strict trust classes ensure you always know what is an official fact, an early rule match, an estimate, or your own note.","पांच स्पष्ट ट्रस्ट श्रेणियां तथ्य, अनुमान और स्व-दर्ज स्थिति को अलग रखती हैं।","पाच ट्रस्ट वर्ग अधिकृत माहिती, प्राथमिक अंदाज व तुमची नोंद वेगळी ठेवतात.",,DRAFT - NEEDS REVIEW
+coveragePage.title,Public State & UT Coverage Dashboard,सार्वजनिक राज्य व क्षेत्र कवरेज,सार्वजनिक राज्य व प्रदेश कव्हरेज,,DRAFT - NEEDS REVIEW
+coveragePage.subtitle,Every count shows verified records against the known department inventory and the last review date.,प्रत्येक संख्या कुल सूची और अंतिम जांच तिथि के साथ दिखाई जाती है।,प्रत्येक राज्याची आकडेवारी एकूण नोंदी व तपासणी तारखेसह दाखवली जाते.,,DRAFT - NEEDS REVIEW

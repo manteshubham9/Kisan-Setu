@@ -119,7 +119,7 @@ export function HelperModeView() {
         <p className="inline-flex items-center gap-1.5 rounded bg-[var(--color-trust-verified-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--color-trust-verified-text)]">
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           <span>
-            Minimum fields only · WebCrypto AES-GCM encrypted at rest
+            Minimum fields only · IndexedDB WebCrypto AES-GCM encrypted at rest
             {vaultEncrypted === false ? " (fallback unencrypted)" : ""} · Auto-expires in{" "}
             {Number(process.env.NEXT_PUBLIC_HELPER_TTL_HOURS) || 24}h · Wiped on sign-out
           </span>

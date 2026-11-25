@@ -58,15 +58,26 @@ pnpm build
 2. Every scheme-derived payload MUST include the `Trust` envelope (`class`, `verificationState`, `sources`, etc.).
 3. Errors MUST use RFC 9457 `application/problem+json` (`ProblemDetails`) with stable `code` and `traceId`.
 4. `POST /eligibility/evaluate` NEVER returns an `eligible` boolean; return enumerated `outcome` (`LIKELY | MAYBE | ALMOST | NOT_ELIGIBLE | CANNOT_TELL`), `reasons[]`, `missing[]`, `nextStep`, `estimatedBenefit`, and `trust` (`class: "PRELIMINARY"`).
-5. Callback requests use the dedicated `POST /callback-requests` endpoint (requiring `consentGiven: true` and `retentionNote`), NOT `/reports`.
-6. Application receipt proof uploads use `POST /me/applications/{applicationId}/attachments` to issue a short-lived signed upload target.
+5. Callback requests use the dedicated `POST /callback-requests` endpoint (`phone`, `preferredLanguage`, `topic`, `consentGiven: true`, with 14-day retention policy in the OpenAPI schema description), NOT `/reports`.
+6. Application receipt proof uploads use `POST /me/applications/{applicationId}/attachments` (signed PUT URL, images/PDF `< 5 MB`) followed by `POST /me/applications/{applicationId}/attachments/{attachmentId}/confirm`.
 7. When changing `openapi/openapi.yaml`, run `pnpm gen:api` to regenerate `src/lib/api/generated/schema.d.ts` and `pnpm test:contract` to validate against Prism.
 
 ---
 
 ## 4. Data Integrity, Helper Vault & Mock Flagging
 
-- **States & Districts (`src/lib/data/indian-states.ts`)**: Contains all **28 States + 8 Union Territories (36 total)** with official LGD state codes. The nested `districts` list is explicitly marked `DISTRICT_LIST_STATUS = "INCOMPLETE - SAMPLE SUBSET PENDING OFFICIAL LGD IMPORT"` (`DISTRICTS_COMPLETE = false`) and remains optional in the eligibility wizard until the official LGD district table is imported.
-- **Helper Mode Vault (`src/lib/offline/helper-vault.ts`)**: Stores only minimum fields (`label`, `stateCode`, `tenure`, `landRange`, `hasBankAccount`) with a per-farmer consent record, encrypts at rest via WebCrypto `AES-GCM` when `crypto.subtle` is available, auto-expires records after `NEXT_PUBLIC_HELPER_TTL_HOURS`, and wipes all records and keys on logout.
-- **Mock Fixtures (`fixtures/`)**: Every file exports `FIXTURES_ARE_NOT_REAL = true`, every sample scheme title starts with `"[SAMPLE] "` and sets `fixtures: true`, and `NEXT_PUBLIC_API_MODE=mock` displays a persistent **"Sample data — not real schemes."** banner.
-- **Draft Locales**: Hindi (`messages/hi.json`) and Marathi (`messages/mr.json`) strings carry `"_meta": { "status": "DRAFT - NEEDS REVIEW" }` and display a `"DRAFT - NEEDS REVIEW"` badge until verified by a content steward.
+- **States & Districts (`src/lib/data/indian-states.ts`)**: Contains all **28 States + 8 Union Territories (36 total)** with official LGD state codes. No `/data/lgd/` district file is bundled, so the nested `districts` list is explicitly labeled **`incomplete, not official`** (`DISTRICTS_COMPLETE = false`) and remains optional in the eligibility wizard. Place an official LGD CSV/JSON file in `data/lgd/` and run `pnpm import:lgd` when available.
+- **Helper Mode Vault (`src/lib/offline/helper-vault.ts` & `src/lib/offline/db.ts`)**: Stores only minimum fields (`label`, `stateCode`, `tenure`, `landRange`, `hasBankAccount`) with a per-farmer consent record, encrypts IndexedDB (`helperFarmers`) rows at rest via WebCrypto `AES-GCM` when `crypto.subtle` is available, auto-expires records after `NEXT_PUBLIC_HELPER_TTL_HOURS` (default `24h`), and wipes all helper records and keys on logout.
+- **Mock Fixtures (`fixtures/`)**: Every file exports `FIXTURES_ARE_NOT_REAL = true`, every sample scheme title starts with `"[SAMPLE] "` and sets `fixtures: true`, and `NEXT_PUBLIC_API_MODE=mock` displays a persistent **"Sample data — not real schemes."** banner. `scripts/check-no-fixtures.mjs` only blocks `http`-mode builds (`API_MODE=http` / `NEXT_PUBLIC_API_MODE=http`).
+- **Draft Locales & Review Export**: Hindi (`messages/hi.json`) and Marathi (`messages/mr.json`) carry `"_meta": { "status": "DRAFT - NEEDS REVIEW" }` and display `"Draft translation"` next to both in the language switcher. Export all strings with `pnpm export:translations` to `docs/translations-review.csv`.
+
+---
+
+## 5. Deploying Demo Preview on Vercel
+
+`vercel.json` pins `"buildCommand": "pnpm build"`, `NEXT_PUBLIC_API_MODE="mock"`, and `package.json` `engines.node` matches `.nvmrc` (`26`).
+```powershell
+npx vercel login
+npx vercel
+```
+The preview deployment keeps the persistent **"Sample data — not real schemes"** banner active because `NEXT_PUBLIC_API_MODE=mock` and fixture-leak checks only block `http`-mode builds.

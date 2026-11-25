@@ -55,7 +55,11 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
     localMatch?.stage ?? "UNDER_PROCESS",
   );
   const [rejectionReason, setRejectionReason] = useState(localMatch?.rejectionReason ?? "");
-  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+  const [uploadState, setUploadState] = useState<
+    "IDLE" | "REQUESTING_URL" | "UPLOADING" | "CONFIRMING" | "CONFIRMED" | "ERROR"
+  >("IDLE");
+  const [uploadMessage, setUploadMessage] = useState<string | null>(null);
+  const [uploadedMockUrl, setUploadedMockUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (localMatch || !user) return;
@@ -135,36 +139,78 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const allowedMime =
-      file.type === "image/png" ||
-      file.type === "image/webp" ||
-      file.type === "application/pdf"
-        ? file.type
-        : "image/jpeg";
+    const ALLOWED_MIMES = new Set([
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "application/pdf",
+    ]);
+    const MAX_BYTES = 5 * 1024 * 1024;
+    const lowerName = file.name.toLowerCase();
+    const resolvedMime =
+      file.type && ALLOWED_MIMES.has(file.type)
+        ? (file.type as "image/jpeg" | "image/png" | "image/webp" | "image/gif" | "application/pdf")
+        : lowerName.endsWith(".pdf")
+          ? "application/pdf"
+          : null;
 
-    if (user && !app.id.startsWith("app-local-")) {
-      try {
-        const api = await getApiClient();
-        const signed = await api.requestAttachmentUpload(app.id, {
-          fileName: file.name,
-          mimeType: allowedMime,
-          sizeBytes: Math.max(1, file.size),
-        });
-        setUploadStatus(`Signed upload ready (${signed.attachmentId}, expires ${signed.expiresAt}).`);
-      } catch {
-        setUploadStatus("Saved locally; signed upload unavailable right now.");
-      }
-    } else {
-      setUploadStatus("Receipt filename recorded on this device.");
+    if (!resolvedMime) {
+      setUploadState("ERROR");
+      setUploadMessage("Only image files (JPG, PNG, WebP, GIF) and PDFs are allowed.");
+      setUploadedMockUrl(null);
+      return;
+    }
+    if (file.size <= 0 || file.size >= MAX_BYTES) {
+      setUploadState("ERROR");
+      setUploadMessage("Attachment must be smaller than 5 MB.");
+      setUploadedMockUrl(null);
+      return;
     }
 
-    const updated: TrackedApplication = {
-      ...app,
-      proofPhotoNames: [...(app.proofPhotoNames ?? []), file.name],
-      updatedAt: new Date().toISOString(),
-    };
-    setApp(updated);
-    upsertApplication(updated);
+    try {
+      setUploadState("REQUESTING_URL");
+      setUploadMessage("Requesting signed upload URL...");
+      setUploadedMockUrl(null);
+      const api = await getApiClient();
+      const signed = await api.requestAttachmentUpload(app.id, {
+        fileName: file.name,
+        mimeType: resolvedMime,
+        sizeBytes: file.size,
+      });
+
+      setUploadState("UPLOADING");
+      setUploadMessage(`Uploading proof to signed URL (${signed.uploadUrl})...`);
+      const etag = await api.uploadToSignedUrl(signed, file);
+
+      setUploadState("CONFIRMING");
+      setUploadMessage("Confirming uploaded attachment...");
+      const confirmed = await api.confirmAttachmentUpload(app.id, signed.attachmentId, {
+        fileName: file.name,
+        mimeType: resolvedMime,
+        sizeBytes: file.size,
+        etag,
+      });
+
+      const resolvedUrl = confirmed.mockUrl ?? signed.uploadUrl;
+      setUploadState("CONFIRMED");
+      setUploadedMockUrl(resolvedUrl);
+      setUploadMessage(`Confirmed (${confirmed.attachmentId}) at ${confirmed.confirmedAt}`);
+
+      const updated: TrackedApplication = {
+        ...app,
+        proofPhotoNames: Array.from(new Set([...(app.proofPhotoNames ?? []), file.name])),
+        updatedAt: new Date().toISOString(),
+      };
+      setApp(updated);
+      upsertApplication(updated);
+    } catch (err) {
+      setUploadState("ERROR");
+      setUploadMessage(
+        err instanceof Error ? err.message : "Failed to upload proof attachment.",
+      );
+      setUploadedMockUrl(null);
+    }
   };
 
   return (
@@ -248,10 +294,13 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
           <span>{t("proofUploadLabel")}</span>
           <input
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.pdf"
             onChange={handlePhotoProof}
             className="block w-full text-sm"
           />
+          <span className="block text-xs font-normal text-[var(--color-text-muted)]">
+            Allowed: JPG, PNG, WebP, GIF, or PDF under 5 MB.
+          </span>
         </label>
 
         {(app.proofPhotoNames?.length ?? 0) > 0 ? (
@@ -259,10 +308,20 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
             Attached proof refs: {app.proofPhotoNames?.join(", ")}
           </p>
         ) : null}
-        {uploadStatus ? (
-          <p role="status" className="text-xs font-medium text-[var(--color-primary)]">
-            {uploadStatus}
-          </p>
+        {uploadState !== "IDLE" && uploadMessage ? (
+          <div
+            role={uploadState === "ERROR" ? "alert" : "status"}
+            className={`rounded p-2.5 text-xs font-medium ${
+              uploadState === "ERROR"
+                ? "bg-[var(--color-surface-sand)] text-[var(--color-warm)]"
+                : "bg-[var(--color-trust-verified-bg)] text-[var(--color-trust-verified-text)]"
+            }`}
+          >
+            <p>
+              Upload state ({uploadState}): {uploadMessage}
+            </p>
+            {uploadedMockUrl ? <p className="mt-1 break-all">URL: {uploadedMockUrl}</p> : null}
+          </div>
         ) : null}
 
         <Button type="submit" variant="primary">

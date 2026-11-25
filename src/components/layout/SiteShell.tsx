@@ -63,6 +63,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
               locale={locale}
               languageLabel={t("languageLabel")}
               draftBadge={t("draftBadge")}
+              draftTranslation={t("draftTranslation")}
             />
             <OutdoorThemeToggle
               label={t("outdoorMode")}

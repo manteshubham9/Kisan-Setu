@@ -2,6 +2,7 @@ import { http, HttpResponse } from "msw";
 import { mockStore } from "./mock-store";
 import type {
   ApplicationEventCreate,
+  AttachmentConfirmRequest,
   AttachmentUploadRequest,
   BenefitEstimateRequest,
   CallbackRequestPayload,
@@ -236,6 +237,20 @@ export const handlers = [
       201,
     );
   }),
+
+  http.post(
+    "*/api/v1/me/applications/:applicationId/attachments/:attachmentId/confirm",
+    async ({ params, request }) => {
+      const body = (await request.json()) as AttachmentConfirmRequest;
+      return handleJson(() =>
+        mockStore.confirmAttachmentUpload(
+          String(params.applicationId),
+          String(params.attachmentId),
+          body,
+        ),
+      );
+    },
+  ),
 
   http.get("*/api/v1/me/checklists/:schemeId", ({ params }) =>
     handleJson(() => mockStore.getUserChecklist(String(params.schemeId))),

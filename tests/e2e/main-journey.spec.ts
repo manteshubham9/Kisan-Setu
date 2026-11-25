@@ -14,6 +14,10 @@ async function expectNoAxeViolations(page: Page, routeLabel: string) {
 test("Main farmer journey with WCAG axe-core checks", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("sample-mode-banner")).toBeVisible();
+  const hiOption = await page.locator('#ks-lang-select option[value="hi"]').textContent();
+  const mrOption = await page.locator('#ks-lang-select option[value="mr"]').textContent();
+  expect(hiOption).toContain("Draft translation");
+  expect(mrOption).toContain("Draft translation");
   await expectNoAxeViolations(page, "/");
 
   // Check /schemes axe
@@ -94,6 +98,25 @@ test("Main farmer journey with WCAG axe-core checks", async ({ page }) => {
   await expect(page.getByText(/E2E-REF-2026/)).toBeVisible();
   await expect(page.getByText(/Self-reported by you/i).first()).toBeVisible();
   await expectNoAxeViolations(page, "/me");
+
+  // Open tracked application detail -> verify attachment validation & mock signed upload/confirm
+  await page.getByRole("link", { name: /Open details & timeline/i }).first().click();
+  await expect(page).toHaveURL(/\/me\/applications\//);
+  const fileInput = page.locator('input[type="file"]');
+  await fileInput.setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("invalid-text-file"),
+  });
+  await expect(page.getByText(/Upload state \(ERROR\): Only image files/i)).toBeVisible();
+
+  await fileInput.setInputFiles({
+    name: "receipt-proof.png",
+    mimeType: "image/png",
+    buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  });
+  await expect(page.getByText(/Upload state \(CONFIRMED\)/i)).toBeVisible();
+  await expect(page.getByText(/mock-uploads\.kisansetu\.local/i)).toBeVisible();
 });
 
 test("Offline eligibility wizard runs against Dexie-cached ruleset", async ({ page }) => {

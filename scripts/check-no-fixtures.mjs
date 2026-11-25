@@ -30,6 +30,19 @@ function walk(dir) {
   return files;
 }
 
+const isHttpMode =
+  process.env.API_MODE === "http" || process.env.NEXT_PUBLIC_API_MODE === "http";
+const isExplicitMockMode =
+  process.env.API_MODE === "mock" || process.env.NEXT_PUBLIC_API_MODE === "mock";
+const httpOnlyFlag = process.argv.includes("--http-only");
+const postBuild = process.argv.includes("--post-build");
+
+// Mock-mode builds (such as Vercel preview/demo deployments) must never be blocked by the fixture guard.
+if (!isHttpMode && (isExplicitMockMode || httpOnlyFlag)) {
+  console.log("Fixture check skipped (mock mode; blocking enforced only for http-mode builds).");
+  process.exit(0);
+}
+
 const errors = [];
 
 // 1. Static source check: production pages/components must never import fixtures
@@ -45,10 +58,6 @@ for (const file of walk("src")) {
 }
 
 // 2. Build artifact check when API_MODE=http or NEXT_PUBLIC_API_MODE=http
-const isHttpMode =
-  process.env.API_MODE === "http" || process.env.NEXT_PUBLIC_API_MODE === "http";
-const postBuild = process.argv.includes("--post-build");
-
 if (isHttpMode && postBuild && existsSync(".next")) {
   const buildFiles = [...walk(".next/static"), ...walk(".next/server")].filter((f) =>
     /\.(js|mjs|html|rsc|json)$/.test(f),

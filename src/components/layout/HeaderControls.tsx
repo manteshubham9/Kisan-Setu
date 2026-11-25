@@ -15,10 +15,12 @@ export function LanguageSwitcher({
   locale,
   languageLabel,
   draftBadge,
+  draftTranslation,
 }: {
   locale: AppLocale;
   languageLabel: string;
   draftBadge: string;
+  draftTranslation: string;
 }) {
   const router = useRouter();
 
@@ -43,11 +45,14 @@ export function LanguageSwitcher({
           aria-label={languageLabel}
           className="min-h-10 bg-transparent pr-1 text-sm font-semibold text-[var(--color-text-ink)] focus:outline-none"
         >
-          {LOCALES.map((code) => (
-            <option key={code} value={code}>
-              {LOCALE_LABELS[code].native}
-            </option>
-          ))}
+          {LOCALES.map((code) => {
+            const meta = LOCALE_LABELS[code];
+            return (
+              <option key={code} value={code}>
+                {meta.status === "FINAL" ? meta.native : `${meta.native} — ${draftTranslation}`}
+              </option>
+            );
+          })}
         </select>
       </div>
       {activeMeta.status !== "FINAL" ? (

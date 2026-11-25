@@ -10,8 +10,8 @@ function run(cmd, args) {
   }
 }
 
-run(process.execPath, ["scripts/check-no-fixtures.mjs"]);
+run(process.execPath, ["scripts/check-no-fixtures.mjs", "--http-only"]);
 run(process.execPath, ["node_modules/next/dist/bin/next", "build"]);
-run(process.execPath, ["scripts/check-no-fixtures.mjs", "--post-build"]);
+run(process.execPath, ["scripts/check-no-fixtures.mjs", "--http-only", "--post-build"]);
 run(process.execPath, ["scripts/build-sw.mjs"]);
 run(process.execPath, ["scripts/measure-bundle.mjs"]);

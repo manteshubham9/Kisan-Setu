@@ -17,6 +17,8 @@ import { evaluateEligibilityBatch, isEvaluableState } from "@/lib/rule-engine";
 import { estimateBenefitFromFormula } from "@/lib/rule-engine/calculator";
 import type {
   ApplicationEventCreate,
+  AttachmentConfirmRequest,
+  AttachmentConfirmResponse,
   AttachmentUploadRequest,
   AuthSessionResponse,
   BenefitEstimateRequest,
@@ -301,7 +303,7 @@ export const mockStore = {
         "Farmer consent must be granted before requesting a callback.",
       );
     }
-    if (!/^[6-9][0-9]{9}$/.test(payload.contactPhone)) {
+    if (!/^[6-9][0-9]{9}$/.test(payload.phone)) {
       throw makeProblem(
         400,
         "VALIDATION_FAILED",
@@ -314,7 +316,8 @@ export const mockStore = {
     return {
       id: "cb-" + now.getTime().toString(36),
       status: "QUEUED",
-      retentionNote: payload.retentionNote,
+      retentionNote:
+        "Phone number is stored only for one free partner callback and automatically deleted within 14 days.",
       expiresAt: expires.toISOString(),
       receivedAt: now.toISOString(),
     };
@@ -535,25 +538,77 @@ export const mockStore = {
     applicationId: string,
     payload: AttachmentUploadRequest,
   ): SignedUploadResponse {
-    this.getApplicationById(applicationId);
-    if (payload.sizeBytes <= 0 || payload.sizeBytes > 5_242_880) {
+    const allowedMimes = new Set([
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "application/pdf",
+    ]);
+    if (!applicationId.startsWith("app-local-")) {
+      this.getApplicationById(applicationId);
+    }
+    if (!allowedMimes.has(payload.mimeType)) {
+      throw makeProblem(
+        400,
+        "VALIDATION_FAILED",
+        "Unsupported file type",
+        "Only image (JPG, PNG, WebP, GIF) and PDF attachments are allowed.",
+      );
+    }
+    if (payload.sizeBytes <= 0 || payload.sizeBytes >= 5_242_880) {
       throw makeProblem(
         400,
         "VALIDATION_FAILED",
         "Invalid attachment size",
-        "File size must be between 1 byte and 5 MB.",
+        "File size must be under 5 MB.",
       );
     }
     const id = "att-" + Date.now().toString(36);
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
     return {
       attachmentId: id,
-      uploadUrl: `https://storage.kisansetu.invalid/signed-upload/${encodeURIComponent(applicationId)}/${id}`,
+      uploadUrl: `https://mock-uploads.kisansetu.local/signed-upload/${encodeURIComponent(applicationId)}/${id}`,
+      method: "PUT",
       expiresAt,
+      maxBytes: 5_242_880,
       headers: {
         "x-amz-server-side-encryption": "AES256",
         "content-type": payload.mimeType,
       },
+    };
+  },
+
+  confirmAttachmentUpload(
+    applicationId: string,
+    attachmentId: string,
+    payload: AttachmentConfirmRequest,
+  ): AttachmentConfirmResponse {
+    if (payload.sizeBytes <= 0 || payload.sizeBytes >= 5_242_880) {
+      throw makeProblem(
+        400,
+        "VALIDATION_FAILED",
+        "Invalid attachment size",
+        "File size must be under 5 MB.",
+      );
+    }
+    const existing = state.applications.find((a) => a.id === applicationId);
+    if (!existing && !applicationId.startsWith("app-local-")) {
+      throw makeProblem(404, "NOT_FOUND", "Application not found", applicationId);
+    }
+    if (existing && !existing.proofPhotoNames?.includes(payload.fileName)) {
+      existing.proofPhotoNames = [...(existing.proofPhotoNames ?? []), payload.fileName];
+      existing.updatedAt = new Date().toISOString();
+    }
+    return {
+      attachmentId,
+      applicationId,
+      fileName: payload.fileName,
+      mimeType: payload.mimeType,
+      sizeBytes: payload.sizeBytes,
+      status: "CONFIRMED",
+      mockUrl: `https://mock-uploads.kisansetu.local/files/${encodeURIComponent(applicationId)}/${encodeURIComponent(attachmentId)}/${encodeURIComponent(payload.fileName)}`,
+      confirmedAt: new Date().toISOString(),
     };
   },
 

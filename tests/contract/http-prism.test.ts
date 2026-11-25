@@ -63,13 +63,12 @@ describe("HTTP ApiClient vs Prism OpenAPI 3.1 contract", () => {
     expect(typeof evalRes.disclaimerKey).toBe("string");
   });
 
-  it("validates POST /callback-requests and POST /me/applications/{id}/attachments", async () => {
+  it("validates POST /callback-requests and two-step application attachment upload + confirm", async () => {
     const cb = await httpApiClient.requestCallback({
-      contactPhone: "9876543210",
+      phone: "9876543210",
       preferredLanguage: "en",
-      note: "Need assistance",
+      topic: "Need scheme assistance",
       consentGiven: true,
-      retentionNote: "Deleted within 14 days",
     });
     expect(cb.status).toBe("QUEUED");
     expect(cb.id).toBeTruthy();
@@ -82,5 +81,14 @@ describe("HTTP ApiClient vs Prism OpenAPI 3.1 contract", () => {
     });
     expect(upload.attachmentId).toBeTruthy();
     expect(upload.uploadUrl).toBeTruthy();
+
+    const confirmed = await httpApiClient.confirmAttachmentUpload("app-1", upload.attachmentId, {
+      fileName: "slip.jpg",
+      mimeType: "image/jpeg",
+      sizeBytes: 12000,
+      etag: "etag-123",
+    });
+    expect(confirmed.status).toBe("CONFIRMED");
+    expect(confirmed.attachmentId).toBeTruthy();
   });
 });

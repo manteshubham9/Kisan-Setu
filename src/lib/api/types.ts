@@ -49,6 +49,8 @@ export type CallbackRequestPayload = SchemaComponents["CallbackRequestPayload"];
 export type CallbackRequestResponse = SchemaComponents["CallbackRequestResponse"];
 export type AttachmentUploadRequest = SchemaComponents["AttachmentUploadRequest"];
 export type SignedUploadResponse = SchemaComponents["SignedUploadResponse"];
+export type AttachmentConfirmRequest = SchemaComponents["AttachmentConfirmRequest"];
+export type AttachmentConfirmResponse = SchemaComponents["AttachmentConfirmResponse"];
 export type OtpRequestPayload = SchemaComponents["OtpRequestPayload"];
 export type OtpRequestResponse = SchemaComponents["OtpRequestResponse"];
 export type OtpVerifyPayload = SchemaComponents["OtpVerifyPayload"];
@@ -140,6 +142,12 @@ export interface ApiClient {
     applicationId: string,
     payload: AttachmentUploadRequest,
   ): Promise<SignedUploadResponse>;
+  uploadToSignedUrl(signed: SignedUploadResponse, file: Blob): Promise<string | undefined>;
+  confirmAttachmentUpload(
+    applicationId: string,
+    attachmentId: string,
+    payload: AttachmentConfirmRequest,
+  ): Promise<AttachmentConfirmResponse>;
   getUserChecklist(schemeId: string): Promise<UserChecklistState>;
   putUserChecklist(
     schemeId: string,

@@ -57,11 +57,10 @@ export function HelpClientView({ contacts }: { contacts: ContactHelpline[] }) {
     }
     const api = await getApiClient();
     await api.requestCallback({
-      contactPhone: cbPhone.trim(),
+      phone: cbPhone.trim(),
       preferredLanguage: locale,
-      note: cbNote.trim() || "Callback requested for scheme guidance",
+      topic: cbNote.trim() || "General scheme guidance",
       consentGiven: true,
-      retentionNote: "Phone number used once for vetted partner callback and deleted within 14 days.",
     });
     setCbDone(true);
     setCbPhone("");

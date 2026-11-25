@@ -20,7 +20,7 @@ describe("Guardrail scripts (negative tests)", () => {
     }
   });
 
-  it("fixture-leak guard exits non-zero when a non-mock file imports fixtures", () => {
+  it("fixture-leak guard blocks http builds on fixture import and allows mock mode", () => {
     const tmpDir = join(process.cwd(), "src", "__tmp_fixture_test__");
     mkdirSync(tmpDir, { recursive: true });
     const badFile = join(tmpDir, "bad-import.ts");
@@ -30,11 +30,18 @@ describe("Guardrail scripts (negative tests)", () => {
       "utf8",
     );
     try {
-      const res = spawnSync(process.execPath, ["scripts/check-no-fixtures.mjs"], {
+      const httpRes = spawnSync(process.execPath, ["scripts/check-no-fixtures.mjs", "--http-only"], {
         encoding: "utf8",
+        env: { ...process.env, API_MODE: "http", NEXT_PUBLIC_API_MODE: "http" },
       });
-      expect(res.status).toBe(1);
-      expect(res.stderr + res.stdout).toContain("Forbidden fixture import");
+      expect(httpRes.status).toBe(1);
+      expect(httpRes.stderr + httpRes.stdout).toContain("Forbidden fixture import");
+
+      const mockRes = spawnSync(process.execPath, ["scripts/check-no-fixtures.mjs", "--http-only"], {
+        encoding: "utf8",
+        env: { ...process.env, API_MODE: "mock", NEXT_PUBLIC_API_MODE: "mock" },
+      });
+      expect(mockRes.status).toBe(0);
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
     }

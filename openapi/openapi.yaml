@@ -891,23 +891,27 @@ components:
 
     CallbackRequestPayload:
       type: object
-      required: [contactPhone, consentGiven, retentionNote]
+      description: >
+        Consent-gated farmer callback request. Retention note: contact phone numbers are used
+        for a single assistance callback by a vetted partner and automatically purged within 14 days.
+      required: [phone, preferredLanguage, topic, consentGiven]
       properties:
-        contactPhone:
+        phone:
           type: string
           pattern: "^[6-9][0-9]{9}$"
-        schemeSlug:
-          type: string
+          description: 10-digit Indian mobile number; purged within 14 days after callback completion.
         preferredLanguage:
           type: string
           enum: [en, hi, mr]
-        note:
+        topic:
           type: string
+          minLength: 2
+          maxLength: 300
+          description: Question, scheme name, or assistance topic.
         consentGiven:
           type: boolean
           enum: [true]
-        retentionNote:
-          type: string
+          description: Explicit farmer consent is mandatory (must be true).
 
     CallbackRequestResponse:
       type: object
@@ -937,7 +941,7 @@ components:
           maxLength: 180
         mimeType:
           type: string
-          enum: [image/jpeg, image/png, image/webp, application/pdf]
+          enum: [image/jpeg, image/png, image/webp, image/gif, application/pdf]
         sizeBytes:
           type: integer
           minimum: 1
@@ -945,20 +949,67 @@ components:
 
     SignedUploadResponse:
       type: object
-      required: [attachmentId, uploadUrl, expiresAt]
+      required: [attachmentId, uploadUrl, method, expiresAt, maxBytes]
       properties:
         attachmentId:
           type: string
         uploadUrl:
           type: string
           format: uri
+        method:
+          type: string
+          enum: [PUT]
         expiresAt:
           type: string
           format: date-time
+        maxBytes:
+          type: integer
         headers:
           type: object
           additionalProperties:
             type: string
+
+    AttachmentConfirmRequest:
+      type: object
+      required: [fileName, mimeType, sizeBytes]
+      properties:
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 180
+        mimeType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp, image/gif, application/pdf]
+        sizeBytes:
+          type: integer
+          minimum: 1
+          maximum: 5242880
+        etag:
+          type: string
+
+    AttachmentConfirmResponse:
+      type: object
+      required: [attachmentId, applicationId, fileName, mimeType, sizeBytes, status, confirmedAt]
+      properties:
+        attachmentId:
+          type: string
+        applicationId:
+          type: string
+        fileName:
+          type: string
+        mimeType:
+          type: string
+        sizeBytes:
+          type: integer
+        status:
+          type: string
+          enum: [CONFIRMED]
+        mockUrl:
+          type: string
+          format: uri
+        confirmedAt:
+          type: string
+          format: date-time
 
     ReportResponse:
       type: object
@@ -1548,7 +1599,11 @@ paths:
   /callback-requests:
     post:
       tags: [Support]
-      summary: Request a consent-recorded partner callback with explicit retention notice
+      summary: Request a consent-recorded partner callback
+      description: >
+        Dedicated callback intake endpoint (replaces legacy /reports callbacks).
+        Retention note: the farmer's phone number is used only for one free assistance callback
+        by a vetted partner and is automatically deleted within 14 days.
       requestBody:
         required: true
         content:
@@ -1875,7 +1930,7 @@ paths:
     post:
       tags: [Account]
       security: [{ bearerAuth: [] }]
-      summary: Request a short-lived signed upload URL for an application proof attachment
+      summary: Request a short-lived signed upload URL for an application proof attachment (image or PDF under 5 MB)
       parameters:
         - { name: applicationId, in: path, required: true, schema: { type: string } }
       requestBody:
@@ -1893,6 +1948,34 @@ paths:
                 $ref: "#/components/schemas/SignedUploadResponse"
         "400":
           description: Unsupported file type or size
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+
+  /me/applications/{applicationId}/attachments/{attachmentId}/confirm:
+    post:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Confirm an uploaded application proof attachment after signed PUT upload
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+        - { name: attachmentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttachmentConfirmRequest"
+      responses:
+        "200":
+          description: Attachment confirmed and recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttachmentConfirmResponse"
+        "400":
+          description: Invalid attachment metadata
           content:
             application/problem+json:
               schema:

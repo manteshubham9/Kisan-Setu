@@ -535,7 +535,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Request a consent-recorded partner callback with explicit retention notice */
+        /**
+         * Request a consent-recorded partner callback
+         * @description Dedicated callback intake endpoint (replaces legacy /reports callbacks). Retention note: the farmer's phone number is used only for one free assistance callback by a vetted partner and is automatically deleted within 14 days.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1211,7 +1214,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Request a short-lived signed upload URL for an application proof attachment */
+        /** Request a short-lived signed upload URL for an application proof attachment (image or PDF under 5 MB) */
         post: {
             parameters: {
                 query?: never;
@@ -1237,6 +1240,58 @@ export interface paths {
                     };
                 };
                 /** @description Unsupported file type or size */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/applications/{applicationId}/attachments/{attachmentId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm an uploaded application proof attachment after signed PUT upload */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    applicationId: string;
+                    attachmentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AttachmentConfirmRequest"];
+                };
+            };
+            responses: {
+                /** @description Attachment confirmed and recorded */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AttachmentConfirmResponse"];
+                    };
+                };
+                /** @description Invalid attachment metadata */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1909,15 +1964,19 @@ export interface components {
             suspiciousUrl?: string;
             description: string;
         };
+        /** @description Consent-gated farmer callback request. Retention note: contact phone numbers are used for a single assistance callback by a vetted partner and automatically purged within 14 days. */
         CallbackRequestPayload: {
-            contactPhone: string;
-            schemeSlug?: string;
+            /** @description 10-digit Indian mobile number; purged within 14 days after callback completion. */
+            phone: string;
             /** @enum {string} */
-            preferredLanguage?: "en" | "hi" | "mr";
-            note?: string;
-            /** @enum {boolean} */
+            preferredLanguage: "en" | "hi" | "mr";
+            /** @description Question, scheme name, or assistance topic. */
+            topic: string;
+            /**
+             * @description Explicit farmer consent is mandatory (must be true).
+             * @enum {boolean}
+             */
             consentGiven: true;
-            retentionNote: string;
         };
         CallbackRequestResponse: {
             id: string;
@@ -1932,18 +1991,41 @@ export interface components {
         AttachmentUploadRequest: {
             fileName: string;
             /** @enum {string} */
-            mimeType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+            mimeType: "image/jpeg" | "image/png" | "image/webp" | "image/gif" | "application/pdf";
             sizeBytes: number;
         };
         SignedUploadResponse: {
             attachmentId: string;
             /** Format: uri */
             uploadUrl: string;
+            /** @enum {string} */
+            method: "PUT";
             /** Format: date-time */
             expiresAt: string;
+            maxBytes: number;
             headers?: {
                 [key: string]: string;
             };
+        };
+        AttachmentConfirmRequest: {
+            fileName: string;
+            /** @enum {string} */
+            mimeType: "image/jpeg" | "image/png" | "image/webp" | "image/gif" | "application/pdf";
+            sizeBytes: number;
+            etag?: string;
+        };
+        AttachmentConfirmResponse: {
+            attachmentId: string;
+            applicationId: string;
+            fileName: string;
+            mimeType: string;
+            sizeBytes: number;
+            /** @enum {string} */
+            status: "CONFIRMED";
+            /** Format: uri */
+            mockUrl?: string;
+            /** Format: date-time */
+            confirmedAt: string;
         };
         ReportResponse: {
             id: string;
