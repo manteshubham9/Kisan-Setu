@@ -1,12 +1,11 @@
 import createNextIntlPlugin from "next-intl/plugin";
-import type { NextConfig } from "next";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const isHttpBuild =
   process.env.API_MODE === "http" || process.env.NEXT_PUBLIC_API_MODE === "http";
 
-const nextConfig: NextConfig = {
+export default withNextIntl({
   images: {
     formats: ["image/avif", "image/webp"],
   },
@@ -34,6 +33,4 @@ const nextConfig: NextConfig = {
     }
     return config;
   },
-};
-
-export default withNextIntl;
+});

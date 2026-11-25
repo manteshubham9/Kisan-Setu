@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect, type ReactNode } from "react";
 import { useAppStore } from "@/lib/store/app-store";
 
 export function AppProviders({
@@ -11,18 +10,6 @@ export function AppProviders({
   children: ReactNode;
   isMock: boolean;
 }) {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            staleTime: 30_000,
-            retry: 1,
-          },
-        },
-      }),
-  );
-
   const outdoorTheme = useAppStore((s) => s.outdoorTheme);
 
   useEffect(() => {
@@ -47,5 +34,5 @@ export function AppProviders({
     }
   }, [isMock]);
 
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  return <>{children}</>;
 }

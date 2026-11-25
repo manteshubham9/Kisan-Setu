@@ -13,6 +13,8 @@ import { Sheet } from "../ui/Sheet";
 import { SourceDrawer } from "../trust/SourceDrawer";
 import { TrustBadge } from "../trust/TrustBadge";
 
+const EMPTY_CHECKLIST: Record<string, ChecklistStateValue> = {};
+
 export function DocumentChecklistPanel({
   schemeId,
   schemeTitle,
@@ -28,7 +30,7 @@ export function DocumentChecklistPanel({
   const [combinedOpen, setCombinedOpen] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
 
-  const checklistMap = useAppStore((s) => s.checklists[schemeId] ?? {});
+  const checklistMap = useAppStore((s) => s.checklists[schemeId] ?? EMPTY_CHECKLIST);
   const setChecklistItem = useAppStore((s) => s.setChecklistItem);
   const savedSchemes = useAppStore((s) => s.savedSchemes);
 

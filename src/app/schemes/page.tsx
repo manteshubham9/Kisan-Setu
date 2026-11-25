@@ -35,6 +35,7 @@ export default async function SchemesPage({ searchParams }: SchemesPageProps) {
   return (
     <Suspense fallback={<LoadingState />}>
       <SchemesExplorer
+        key={JSON.stringify(queryParams)}
         initialData={initialData}
         initialParams={queryParams}
         fallbackNational={nationalFallback.items}

@@ -1,17 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Download, Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { AppLocale } from "@/i18n/config";
-import {
-  getApiClient,
-  type ConsentRecord,
-  type ReminderItem,
-  type SavedProfile,
-  type TrackedApplication,
-} from "@/lib/api";
+import { getApiClient } from "@/lib/api";
 import { INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
 import { pickLocalized } from "@/lib/format";
 import { useAppStore } from "@/lib/store/app-store";
@@ -24,44 +19,43 @@ export function MyAccountView() {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("me");
   const tc = useTranslations("common");
+  const queryClient = useQueryClient();
 
   const user = useAppStore((s) => s.user);
   const setUser = useAppStore((s) => s.setUser);
   const guestSaved = useAppStore((s) => s.savedSchemes);
   const toggleSaveScheme = useAppStore((s) => s.toggleSaveScheme);
   const guestApps = useAppStore((s) => s.applications);
-  const upsertApplication = useAppStore((s) => s.upsertApplication);
 
-  const [profiles, setProfiles] = useState<SavedProfile[]>([]);
-  const [remoteApps, setRemoteApps] = useState<TrackedApplication[]>([]);
-  const [reminders, setReminders] = useState<ReminderItem[]>([]);
-  const [consents, setConsents] = useState<ConsentRecord[]>([]);
   const [newProfileLabel, setNewProfileLabel] = useState("");
   const [newProfileState, setNewProfileState] = useState("MH");
   const [newReminderTitle, setNewReminderTitle] = useState("");
   const [newReminderDate, setNewReminderDate] = useState("2026-12-15");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const loadAccountData = async () => {
-    if (!user) return;
-    const api = await getApiClient();
-    const [p, a, r, c] = await Promise.all([
-      api.getProfiles(),
-      api.getApplications(),
-      api.getReminders(),
-      api.getConsents(),
-    ]);
-    setProfiles(p);
-    setRemoteApps(a);
-    setReminders(r);
-    setConsents(c);
-    for (const app of a) upsertApplication(app);
-  };
+  const accountQuery = useQuery({
+    queryKey: ["account-bundle", user?.id],
+    enabled: Boolean(user),
+    queryFn: async () => {
+      const api = await getApiClient();
+      const [profiles, applications, reminders, consents] = await Promise.all([
+        api.getProfiles(),
+        api.getApplications(),
+        api.getReminders(),
+        api.getConsents(),
+      ]);
+      return { profiles, applications, reminders, consents };
+    },
+  });
 
-  useEffect(() => {
-    void loadAccountData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
+  const profiles = accountQuery.data?.profiles ?? [];
+  const remoteApps = accountQuery.data?.applications ?? [];
+  const reminders = accountQuery.data?.reminders ?? [];
+  const consents = accountQuery.data?.consents ?? [];
+
+  const invalidateAccount = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["account-bundle"] });
+  };
 
   const allApps = Array.from(
     new Map([...remoteApps, ...guestApps].map((a) => [a.id, a])).values(),
@@ -71,26 +65,26 @@ export function MyAccountView() {
     e.preventDefault();
     if (!newProfileLabel.trim()) return;
     const api = await getApiClient();
-    const created = await api.createProfile({
+    await api.createProfile({
       label: newProfileLabel.trim(),
       stateCode: newProfileState,
       consentRecorded: true,
     });
-    setProfiles((prev) => [...prev, created]);
     setNewProfileLabel("");
+    await invalidateAccount();
   };
 
   const handleAddReminder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newReminderTitle.trim()) return;
     const api = await getApiClient();
-    const created = await api.createReminder({
+    await api.createReminder({
       title: newReminderTitle.trim(),
       dueAt: newReminderDate,
       channel: "IN_APP",
     });
-    setReminders((prev) => [...prev, created]);
     setNewReminderTitle("");
+    await invalidateAccount();
   };
 
   const handleToggleConsent = async (
@@ -98,8 +92,8 @@ export function MyAccountView() {
     granted: boolean,
   ) => {
     const api = await getApiClient();
-    const updated = await api.updateConsent(purpose, granted);
-    setConsents(updated);
+    await api.updateConsent(purpose, granted);
+    await invalidateAccount();
   };
 
   const handleExport = async () => {
@@ -127,9 +121,7 @@ export function MyAccountView() {
     const api = await getApiClient();
     await api.deleteMe();
     setUser(null);
-    setProfiles([]);
-    setRemoteApps([]);
-    setReminders([]);
+    queryClient.removeQueries({ queryKey: ["account-bundle"] });
     setStatusMessage("Account and server-stored data erased.");
   };
 
@@ -143,7 +135,7 @@ export function MyAccountView() {
         </p>
       </div>
 
-      <AuthOtpPanel onAuthenticated={loadAccountData} />
+      <AuthOtpPanel onAuthenticated={invalidateAccount} />
 
       {statusMessage ? (
         <p role="status" className="rounded bg-[var(--color-trust-verified-bg)] p-3 text-sm font-semibold text-[var(--color-trust-verified-text)]">
@@ -253,7 +245,7 @@ export function MyAccountView() {
                     onClick={async () => {
                       const api = await getApiClient();
                       await api.deleteProfile(p.id);
-                      setProfiles((prev) => prev.filter((x) => x.id !== p.id));
+                      await invalidateAccount();
                     }}
                     className="inline-flex min-h-10 items-center gap-1 text-[var(--color-warm)]"
                   >
@@ -311,7 +303,7 @@ export function MyAccountView() {
                     onClick={async () => {
                       const api = await getApiClient();
                       await api.deleteReminder(rem.id);
-                      setReminders((prev) => prev.filter((x) => x.id !== rem.id));
+                      await invalidateAccount();
                     }}
                   >
                     {tc("remove")}

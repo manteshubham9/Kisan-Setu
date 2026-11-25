@@ -13,26 +13,30 @@ export default async function SchemeDetailPage({
   const { slug } = await params;
   const api = await getApiClient();
 
+  let data: [
+    Awaited<ReturnType<typeof api.getSchemeBySlug>>,
+    Awaited<ReturnType<typeof api.getSchemeChecklist>>,
+    Awaited<ReturnType<typeof api.getSchemeApplySteps>>,
+  ] | null = null;
+  let isNotFound = false;
+
   try {
-    const [scheme, checklist, applySteps] = await Promise.all([
+    data = await Promise.all([
       api.getSchemeBySlug(slug),
       api.getSchemeChecklist(slug),
       api.getSchemeApplySteps(slug),
     ]);
-
-    return (
-      <Suspense fallback={<LoadingState />}>
-        <SchemeDetailClient
-          scheme={scheme}
-          checklist={checklist}
-          applySteps={applySteps}
-        />
-      </Suspense>
-    );
   } catch (err) {
     if (err instanceof ApiClientError && err.problem.status === 404) {
-      notFound();
+      isNotFound = true;
     }
+  }
+
+  if (isNotFound) {
+    notFound();
+  }
+
+  if (!data) {
     return (
       <EmptyState
         title="Could not load scheme details"
@@ -48,4 +52,16 @@ export default async function SchemeDetailPage({
       />
     );
   }
+
+  const [scheme, checklist, applySteps] = data;
+
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <SchemeDetailClient
+        scheme={scheme}
+        checklist={checklist}
+        applySteps={applySteps}
+      />
+    </Suspense>
+  );
 }

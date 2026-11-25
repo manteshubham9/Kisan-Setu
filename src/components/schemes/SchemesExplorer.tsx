@@ -38,8 +38,8 @@ export function SchemesExplorer({
 
   const [items, setItems] = useState<SchemeSummary[]>(initialData.items);
   const [nextCursor, setNextCursor] = useState<string | null>(initialData.nextCursor ?? null);
-  const [totalMatched, setTotalMatched] = useState(initialData.totalMatched);
-  const [unverifiedInScope, setUnverifiedInScope] = useState(initialData.unverifiedInScope);
+  const totalMatched = initialData.totalMatched;
+  const unverifiedInScope = initialData.unverifiedInScope;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -55,13 +55,6 @@ export function SchemesExplorer({
   );
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    setItems(initialData.items);
-    setNextCursor(initialData.nextCursor ?? null);
-    setTotalMatched(initialData.totalMatched);
-    setUnverifiedInScope(initialData.unverifiedInScope);
-  }, [initialData]);
 
   const applyUrlFilters = (overrides?: Partial<Record<string, string | boolean>>) => {
     const next = new URLSearchParams(searchParams.toString());

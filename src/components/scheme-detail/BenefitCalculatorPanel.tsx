@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { AppLocale } from "@/i18n/config";
 import type { BenefitEstimateResponse, BenefitFormula } from "@/lib/api/types";
@@ -35,16 +35,20 @@ export default function BenefitCalculatorPanel({
     return map;
   }, [formula.inputs, wizardProfile.landRange]);
 
-  const [inputs, setInputs] = useState<Record<string, number>>(initialInputs);
-
-  useEffect(() => {
-    setInputs(initialInputs);
-  }, [initialInputs]);
+  const [overrides, setOverrides] = useState<Record<string, number>>({});
+  const inputs = useMemo(
+    () => ({ ...initialInputs, ...overrides }),
+    [initialInputs, overrides],
+  );
 
   const estimate: BenefitEstimateResponse = useMemo(
     () => estimateBenefitFromFormula(formula, inputs),
     [formula, inputs],
   );
+
+  const setInputs = (updater: (prev: Record<string, number>) => Record<string, number>) => {
+    setOverrides((prev) => updater({ ...initialInputs, ...prev }));
+  };
 
   return (
     <section className="space-y-5 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-white)] p-5 shadow-[var(--shadow-card)]">

@@ -28,6 +28,36 @@ const OUTCOME_GROUPS: EligibilityOutcome[] = [
   "NOT_ELIGIBLE",
 ];
 
+function buildLocalTrackedApp(res: EligibilityResultItem) {
+  const now = new Date().toISOString();
+  const suffix = Math.random().toString(36).slice(2, 10);
+  return {
+    id: `app-local-${suffix}`,
+    profileId: "local-profile",
+    schemeId: res.schemeId,
+    schemeSlug: res.slug,
+    schemeTitle: res.title,
+    stage: "PREPARING" as const,
+    notes: "Added from preliminary eligibility results.",
+    proofPhotoNames: [],
+    events: [
+      {
+        id: `ev-${suffix}`,
+        fromStage: "SAVED" as const,
+        toStage: "PREPARING" as const,
+        note: "Started document preparation",
+        createdAt: now,
+      },
+    ],
+    updatedAt: now,
+    trust: {
+      class: "SELF_REPORTED" as const,
+      verificationState: res.trust.verificationState,
+      sources: [],
+    },
+  };
+}
+
 export default function EligibilityResultsView() {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("results");
@@ -83,9 +113,52 @@ export default function EligibilityResultsView() {
   };
 
   useEffect(() => {
-    if (!lastEvaluation) {
-      void runEval();
+    if (lastEvaluation) return;
+    let active = true;
+    const profile = {
+      stateCode: wizardProfile.stateCode ?? "MH",
+      districtCode: wizardProfile.districtCode,
+      farmerType: wizardProfile.farmerType,
+      tenure: wizardProfile.tenure,
+      landRange: wizardProfile.landRange,
+      activities: wizardProfile.activities ?? [],
+      crops: wizardProfile.crops ?? [],
+      socialCategory: wizardProfile.socialCategory,
+      gender: wizardProfile.gender,
+      ageBand: wizardProfile.ageBand,
+      hasBankAccount: wizardProfile.hasBankAccount,
+      incomeBand: wizardProfile.incomeBand,
+    };
+    async function initEval() {
+      try {
+        const dbMod = await import("@/lib/offline/db");
+        const cached = await dbMod.getCachedRuleset(profile.stateCode);
+        if (!navigator.onLine && cached) {
+          const { evaluateEligibilityBatch } = await import("@/lib/rule-engine");
+          if (active) {
+            setLastEvaluation(
+              evaluateEligibilityBatch(
+                cached.bundle.schemes,
+                profile,
+                `${cached.rulesetVersion} (offline)`,
+              ),
+            );
+          }
+        } else {
+          const api = await getApiClient();
+          const res = await api.evaluateEligibility({ profile });
+          if (active) setLastEvaluation(res);
+        }
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : tc("errorTitle"));
+      } finally {
+        if (active) setLoading(false);
+      }
     }
+    void initEval();
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -110,32 +183,7 @@ export default function EligibilityResultsView() {
   }
 
   const trackScheme = (res: EligibilityResultItem) => {
-    const now = new Date().toISOString();
-    upsertApplication({
-      id: "app-local-" + Date.now().toString(36),
-      profileId: "local-profile",
-      schemeId: res.schemeId,
-      schemeSlug: res.slug,
-      schemeTitle: res.title,
-      stage: "PREPARING",
-      notes: "Added from preliminary eligibility results.",
-      proofPhotoNames: [],
-      events: [
-        {
-          id: "ev-" + Date.now().toString(36),
-          fromStage: "SAVED",
-          toStage: "PREPARING",
-          note: "Started document preparation",
-          createdAt: now,
-        },
-      ],
-      updatedAt: now,
-      trust: {
-        class: "SELF_REPORTED",
-        verificationState: res.trust.verificationState,
-        sources: [],
-      },
-    });
+    upsertApplication(buildLocalTrackedApp(res));
     setTrackedNotice(`${pickLocalized(res.title, locale).value} added to My Applications.`);
   };
 

@@ -20,8 +20,8 @@ export default async function StateDetailPage({
   const ref = findStateByCode(code);
   if (!ref) notFound();
 
-  const t = useTranslations("statesPage");
-  const tc = useTranslations("common");
+  const t = await getTranslations("statesPage");
+  const tc = await getTranslations("common");
   const locale = (await getLocale()) as AppLocale;
   const api = await getApiClient();
 

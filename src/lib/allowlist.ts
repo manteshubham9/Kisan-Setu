@@ -1,4 +1,4 @@
-import { getOfficialDomainAllowlist } from "./env";
+import { getPublicDomainAllowlist } from "./public-config";
 
 export interface AllowlistCheckResult {
   allowed: boolean;
@@ -14,7 +14,7 @@ export function checkOfficialDomain(rawUrl: string): AllowlistCheckResult {
     if (!protocolValid || !hostname) {
       return { allowed: false, hostname: hostname || rawUrl, protocolValid: false };
     }
-    const allowlist = getOfficialDomainAllowlist();
+    const allowlist = getPublicDomainAllowlist();
     const allowed = allowlist.some(
       (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
     );

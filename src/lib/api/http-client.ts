@@ -1,4 +1,4 @@
-import { env } from "../env";
+import { getPublicApiBaseUrl, getPublicApiMode } from "../public-config";
 import {
   ApiClientError,
   type ApiClient,
@@ -52,15 +52,10 @@ export function getAuthToken(): string | null {
 }
 
 function getBaseUrl(): string {
-  const mode = process.env.NEXT_PUBLIC_API_MODE ?? env.NEXT_PUBLIC_API_MODE;
-  if (mode === "mock") {
+  if (getPublicApiMode() === "mock") {
     return "/api/v1";
   }
-  const baseUrl =
-    process.env.NEXT_PUBLIC_API_BASE_URL ??
-    env.NEXT_PUBLIC_API_BASE_URL ??
-    "http://localhost:8080/api/v1";
-  return baseUrl.replace(/\/+$/, "");
+  return getPublicApiBaseUrl();
 }
 
 function buildQueryString(params: Record<string, string | number | boolean | undefined>): string {
@@ -87,7 +82,7 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
     headers,
-    credentials: env.NEXT_PUBLIC_API_MODE === "http" ? "include" : "same-origin",
+    credentials: getPublicApiMode() === "http" ? "include" : "same-origin",
   });
 
   if (response.status === 204) {

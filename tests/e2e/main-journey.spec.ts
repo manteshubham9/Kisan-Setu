@@ -1,0 +1,89 @@
+import { expect, test } from "@playwright/test";
+
+test("Home -> wizard -> results -> scheme detail -> checklist -> apply guide -> track application", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  // Verify sample mode banner & non-government disclaimer
+  await expect(page.getByTestId("sample-mode-banner")).toBeVisible();
+
+  // Navigate from Home to eligibility wizard
+  await page.getByRole("link", { name: /Check my eligibility/i }).first().click();
+  await expect(page).toHaveURL(/\/check$/);
+
+  // Step 1: State (default MH) -> Next
+  await expect(page.getByText(/Which State or Union Territory/i)).toBeVisible();
+  await page.getByRole("button", { name: /^Next$/i }).click();
+
+  // Step 2: District -> select Pune -> Next
+  await page.getByRole("radio", { name: /Pune/i }).click();
+  await page.getByRole("button", { name: /^Next$/i }).click();
+
+  // Step 3: Farmer type -> Field crops -> Next
+  await page.getByRole("radio", { name: /Field crops/i }).click();
+  await page.getByRole("button", { name: /^Next$/i }).click();
+
+  // Step 4: Tenure -> Landowner -> Next
+  await page.getByRole("radio", { name: /Landowner/i }).click();
+  await page.getByRole("button", { name: /^Next$/i }).click();
+
+  // Step 5: Land range -> Up to 1 hectare -> Next
+  await page.getByRole("radio", { name: /Up to 1 hectare/i }).click();
+  await page.getByRole("button", { name: /^Next$/i }).click();
+
+  // Step 6: Crops -> Cotton -> Next
+  await page.getByRole("checkbox", { name: /Cotton/i }).click();
+  await page.getByRole("button", { name: /^Next$/i }).click();
+
+  // Steps 7, 8, 9 (optional sensitive/age fields): skip via "I don't know"
+  await page.getByRole("button", { name: /I don't know/i }).click();
+  await page.getByRole("button", { name: /I don't know/i }).click();
+  await page.getByRole("button", { name: /I don't know/i }).click();
+
+  // Step 10: Bank account -> Yes -> Next
+  await page.getByRole("radio", { name: /Yes, I have an active Aadhaar-seeded bank account/i }).click();
+  await page.getByRole("button", { name: /^Next$/i }).click();
+
+  // Step 11: Income band -> Below 1L -> See results
+  await page.getByRole("radio", { name: /Below ₹1 lakh/i }).click();
+  await page.getByRole("button", { name: /See results with answers so far/i }).click();
+
+  await expect(page).toHaveURL(/\/check\/results$/);
+  await expect(
+    page.getByText(/Preliminary result\. The department decides final eligibility\./i),
+  ).toBeVisible();
+
+  // Open scheme detail directly to Documents tab from results
+  await page.getByRole("link", { name: /Document checklist/i }).first().click();
+  await expect(page).toHaveURL(/\/schemes\/.+\?tab=documents/);
+
+  // Toggle first document as "Have it" and verify readiness updates
+  await page.getByRole("button", { name: /^Have it$/i }).first().click();
+  await expect(page.getByText(/Readiness: 1 of/i)).toBeVisible();
+
+  // Switch to Benefits tab (Benefit Calculator) and verify Estimate label
+  await page.getByRole("tab", { name: /Benefits/i }).click();
+  await expect(page.getByText(/Estimate — not a guarantee/i)).toBeVisible();
+
+  // Switch to How to apply tab -> inspect leaving-site modal -> track application
+  await page.getByRole("tab", { name: /How to apply/i }).click();
+  await page.getByRole("button", { name: /Open official portal/i }).last().click();
+  await expect(page.getByText(/You are leaving KisanSetu/i)).toBeVisible();
+  await page.getByRole("button", { name: /Stay on KisanSetu/i }).click();
+
+  // Log application -> /me
+  await page.getByLabel(/Application \/ reference number/i).fill("E2E-REF-2026");
+  await page.getByRole("button", { name: /I have applied — track this/i }).click();
+  await expect(page).toHaveURL(/\/me$/);
+
+  await expect(page.getByText(/E2E-REF-2026/)).toBeVisible();
+  await expect(page.getByText(/Self-reported by you/i).first()).toBeVisible();
+
+  // Open tracked application detail and add a progress note
+  await page.getByRole("link", { name: /Open details & timeline/i }).first().click();
+  await expect(page).toHaveURL(/\/me\/applications\/.+/);
+  await page.getByLabel(/Add progress note/i).fill("Submitted slip at CSC");
+  await page.getByRole("button", { name: /Save progress update/i }).click();
+  await expect(page.getByText(/Submitted slip at CSC/)).toBeVisible();
+});

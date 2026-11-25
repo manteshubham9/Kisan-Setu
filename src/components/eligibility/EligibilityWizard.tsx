@@ -499,9 +499,11 @@ export default function EligibilityWizard() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-input)] bg-[var(--color-surface-white)] p-4 text-sm">
         <p className="text-[var(--color-text-muted)]">{t("saveProgressNote")}</p>
-        <Button variant="secondary" onClick={finishWizard} disabled={submitting}>
-          {t("seeResultsNow")}
-        </Button>
+        {stepIndex < STEPS.length - 1 ? (
+          <Button variant="secondary" onClick={finishWizard} disabled={submitting}>
+            {t("seeResultsNow")}
+          </Button>
+        ) : null}
       </div>
     </div>
   );

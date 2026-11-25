@@ -6,10 +6,11 @@ export default defineConfig({
   expect: {
     timeout: 10_000,
   },
+  reporter: [["list"], ["html", { open: "never" }]],
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: "http://127.0.0.1:3105",
     trace: "on-first-retry",
   },
   projects: [
@@ -22,10 +23,12 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm dev",
-    url: "http://127.0.0.1:3000",
-    reuseExistingServer: !process.env.CI,
+    command: "pnpm exec next dev --turbopack --hostname 127.0.0.1 --port 3105",
+    url: "http://127.0.0.1:3105",
+    reuseExistingServer: false,
     timeout: 120_000,
+    stdout: "pipe",
+    stderr: "pipe",
     env: {
       NEXT_PUBLIC_API_MODE: "mock",
     },

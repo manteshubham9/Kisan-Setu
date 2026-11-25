@@ -77,7 +77,7 @@ const DEMO_TRUSTS: Array<{ title: string; meaning: string; trust: Trust }> = [
 ];
 
 export default async function TrustPage() {
-  const t = useTranslations("trustPage");
+  const t = await getTranslations("trustPage");
 
   return (
     <div className="space-y-8">

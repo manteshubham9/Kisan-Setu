@@ -57,24 +57,22 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
   const [rejectionReason, setRejectionReason] = useState(localMatch?.rejectionReason ?? "");
 
   useEffect(() => {
-    if (localMatch) {
-      setApp(localMatch);
-      setRefInput(localMatch.referenceNo ?? "");
-      setNextStage(localMatch.stage);
-      return;
-    }
-    if (user) {
-      void getApiClient().then(async (api) => {
-        try {
-          const fetched = await api.getApplicationById(applicationId);
-          setApp(fetched);
-          setRefInput(fetched.referenceNo ?? "");
-          setNextStage(fetched.stage);
-        } catch {
-          setApp(null);
-        }
-      });
-    }
+    if (localMatch || !user) return;
+    let active = true;
+    void getApiClient().then(async (api) => {
+      try {
+        const fetched = await api.getApplicationById(applicationId);
+        if (!active) return;
+        setApp(fetched);
+        setRefInput(fetched.referenceNo ?? "");
+        setNextStage(fetched.stage);
+      } catch {
+        if (active) setApp(null);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [applicationId, localMatch, user]);
 
   if (!app) {

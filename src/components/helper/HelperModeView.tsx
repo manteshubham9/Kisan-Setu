@@ -23,6 +23,22 @@ const HelperFarmerSchema = z.object({
   }),
 });
 
+function createHelperProfile(data: z.infer<typeof HelperFarmerSchema>): SavedProfile {
+  return {
+    id: "hf-" + Math.random().toString(36).slice(2, 10),
+    label: data.label.trim(),
+    stateCode: data.stateCode,
+    tenure: data.tenure,
+    landRange: data.landRange,
+    hasBankAccount: data.hasBankAccount,
+    activities: [],
+    crops: [],
+    isHelperManaged: true,
+    consentRecorded: true,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export function HelperModeView() {
   const t = useTranslations("helper");
   const tc = useTranslations("common");
@@ -48,19 +64,7 @@ export function HelperModeView() {
   });
 
   const onSubmit = form.handleSubmit((data) => {
-    const profile: SavedProfile = {
-      id: "hf-" + Date.now().toString(36),
-      label: data.label.trim(),
-      stateCode: data.stateCode,
-      tenure: data.tenure,
-      landRange: data.landRange,
-      hasBankAccount: data.hasBankAccount,
-      activities: [],
-      crops: [],
-      isHelperManaged: true,
-      consentRecorded: true,
-      updatedAt: new Date().toISOString(),
-    };
+    const profile = createHelperProfile(data);
     addHelperFarmer(profile);
     setSelectedSummary(profile);
     form.reset({

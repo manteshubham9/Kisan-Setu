@@ -5,7 +5,7 @@ import { INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
 import { Chip } from "@/components/ui/Chip";
 
 export default async function StatesPage() {
-  const t = useTranslations("statesPage");
+  const t = await getTranslations("statesPage");
   const api = await getApiClient();
   const statesData = await api.getStates();
   const byCode = new Map(statesData.map((s) => [s.code, s]));

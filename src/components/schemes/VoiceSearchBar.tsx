@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Mic, Search } from "lucide-react";
@@ -42,21 +42,20 @@ export function VoiceSearchBar({
   const [query, setQuery] = useState(initialQuery);
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [listening, setListening] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(false);
+  const speechSupported = useSyncExternalStore(
+    () => () => {},
+    () => getSpeechRecognitionCtor() !== null,
+    () => false,
+  );
   const router = useRouter();
   const locale = useLocale() as AppLocale;
   const t = useTranslations("home");
   const tc = useTranslations("common");
 
   useEffect(() => {
-    setSpeechSupported(getSpeechRecognitionCtor() !== null);
-  }, []);
-
-  useEffect(() => {
     let active = true;
     const trimmed = query.trim();
     if (trimmed.length < 2) {
-      setSuggestions([]);
       return;
     }
     const timer = setTimeout(async () => {
@@ -111,7 +110,11 @@ export function VoiceSearchBar({
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setQuery(val);
+              if (val.trim().length < 2) setSuggestions([]);
+            }}
             placeholder={t("searchPlaceholder")}
             aria-label={t("searchPlaceholder")}
             className="min-h-12 w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border)] bg-[var(--color-surface-white)] py-2.5 pl-11 pr-12 text-base text-[var(--color-text-ink)]"
