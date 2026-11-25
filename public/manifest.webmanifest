@@ -1,0 +1,18 @@
+{
+  "name": "KisanSetu — Farmer's Bridge",
+  "short_name": "KisanSetu",
+  "description": "Guided companion to discover, understand, and check preliminary eligibility for Indian agricultural schemes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F2E8",
+  "theme_color": "#0F5C5C",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
