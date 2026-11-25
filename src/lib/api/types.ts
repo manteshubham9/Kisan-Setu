@@ -45,6 +45,10 @@ export type OfficeItem = SchemaComponents["OfficeItem"];
 export type ContactHelpline = SchemaComponents["ContactHelpline"];
 export type ReportRequest = SchemaComponents["ReportRequest"];
 export type ReportResponse = SchemaComponents["ReportResponse"];
+export type CallbackRequestPayload = SchemaComponents["CallbackRequestPayload"];
+export type CallbackRequestResponse = SchemaComponents["CallbackRequestResponse"];
+export type AttachmentUploadRequest = SchemaComponents["AttachmentUploadRequest"];
+export type SignedUploadResponse = SchemaComponents["SignedUploadResponse"];
 export type OtpRequestPayload = SchemaComponents["OtpRequestPayload"];
 export type OtpRequestResponse = SchemaComponents["OtpRequestResponse"];
 export type OtpVerifyPayload = SchemaComponents["OtpVerifyPayload"];
@@ -105,6 +109,7 @@ export interface ApiClient {
   getOffices(state?: string, district?: string): Promise<OfficeItem[]>;
   getContacts(state?: string): Promise<ContactHelpline[]>;
   submitReport(payload: ReportRequest): Promise<ReportResponse>;
+  requestCallback(payload: CallbackRequestPayload): Promise<CallbackRequestResponse>;
   requestOtp(payload: OtpRequestPayload): Promise<OtpRequestResponse>;
   verifyOtp(payload: OtpVerifyPayload): Promise<AuthSessionResponse>;
   refreshSession(): Promise<AuthSessionResponse>;
@@ -131,6 +136,10 @@ export interface ApiClient {
     applicationId: string,
     payload: ApplicationEventCreate,
   ): Promise<TrackedApplication>;
+  requestAttachmentUpload(
+    applicationId: string,
+    payload: AttachmentUploadRequest,
+  ): Promise<SignedUploadResponse>;
   getUserChecklist(schemeId: string): Promise<UserChecklistState>;
   putUserChecklist(
     schemeId: string,

@@ -19,10 +19,21 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getApiClient, type FarmerProfileInput } from "@/lib/api";
-import { findStateByCode, INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
+import {
+  DISTRICT_LIST_STATUS,
+  findStateByCode,
+  INDIAN_STATES_AND_UTS,
+} from "@/lib/data/indian-states";
+import {
+  cacheStateRuleset,
+  getCachedRuleset,
+  saveDraftWizard,
+} from "@/lib/offline/db";
+import { evaluateEligibilityBatch } from "@/lib/rule-engine";
 import { useAppStore } from "@/lib/store/app-store";
 import { Button } from "../ui/Button";
 import { OptionTile } from "../ui/OptionTile";
+import EligibilityResultsView from "./EligibilityResultsView";
 
 type StepId =
   | "stateCode"
@@ -65,31 +76,34 @@ export default function EligibilityWizard() {
   const [stepIndex, setStepIndex] = useState(Math.min(wizardStep, STEPS.length - 1));
   const [cachedVersion, setCachedVersion] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showOfflineResults, setShowOfflineResults] = useState(false);
 
   const activeStateCode = wizardProfile.stateCode ?? "MH";
   const currentStep = STEPS[stepIndex] ?? "stateCode";
   const activeStateRef = useMemo(() => findStateByCode(activeStateCode), [activeStateCode]);
 
   useEffect(() => {
+    router.prefetch("/check/results");
+    void import("./EligibilityResultsView");
+  }, [router]);
+
+  useEffect(() => {
     setWizardStep(stepIndex);
-    void import("@/lib/offline/db").then(({ saveDraftWizard }) =>
-      saveDraftWizard(wizardProfile, stepIndex),
-    );
+    void saveDraftWizard(wizardProfile, stepIndex);
   }, [stepIndex, wizardProfile, setWizardStep]);
 
   useEffect(() => {
     let active = true;
     async function syncRuleset() {
       try {
-        const dbMod = await import("@/lib/offline/db");
-        const existing = await dbMod.getCachedRuleset(activeStateCode);
+        const existing = await getCachedRuleset(activeStateCode);
         if (existing && active) {
           setCachedVersion(existing.rulesetVersion);
         }
         if (navigator.onLine) {
           const api = await getApiClient();
           const bundle = await api.getRulesetBundle(activeStateCode);
-          await dbMod.cacheStateRuleset(bundle);
+          await cacheStateRuleset(bundle);
           if (active) setCachedVersion(bundle.rulesetVersion);
         }
       } catch {
@@ -120,34 +134,36 @@ export default function EligibilityWizard() {
     };
 
     try {
-      const dbMod = await import("@/lib/offline/db");
-      const cached = await dbMod.getCachedRuleset(profilePayload.stateCode);
+      const cached = await getCachedRuleset(profilePayload.stateCode);
       if (!navigator.onLine && cached) {
-        const { evaluateEligibilityBatch } = await import("@/lib/rule-engine");
         const offlineRes = evaluateEligibilityBatch(
           cached.bundle.schemes,
           profilePayload,
           `${cached.rulesetVersion} (offline)`,
         );
         setLastEvaluation(offlineRes);
-      } else {
-        try {
-          const api = await getApiClient();
-          const res = await api.evaluateEligibility({ profile: profilePayload });
-          setLastEvaluation(res);
-        } catch {
-          if (cached) {
-            const { evaluateEligibilityBatch } = await import("@/lib/rule-engine");
-            const offlineRes = evaluateEligibilityBatch(
-              cached.bundle.schemes,
-              profilePayload,
-              `${cached.rulesetVersion} (offline)`,
-            );
-            setLastEvaluation(offlineRes);
-          }
+        window.history.pushState(null, "", "/check/results");
+        setShowOfflineResults(true);
+        return;
+      }
+
+      try {
+        const api = await getApiClient();
+        const res = await api.evaluateEligibility({ profile: profilePayload });
+        setLastEvaluation(res);
+        router.push("/check/results");
+      } catch {
+        if (cached) {
+          const offlineRes = evaluateEligibilityBatch(
+            cached.bundle.schemes,
+            profilePayload,
+            `${cached.rulesetVersion} (offline)`,
+          );
+          setLastEvaluation(offlineRes);
+          window.history.pushState(null, "", "/check/results");
+          setShowOfflineResults(true);
         }
       }
-      router.push("/check/results");
     } finally {
       setSubmitting(false);
     }
@@ -189,6 +205,17 @@ export default function EligibilityWizard() {
   };
 
   const pct = Math.round(((stepIndex + 1) / STEPS.length) * 100);
+
+  if (showOfflineResults) {
+    return (
+      <EligibilityResultsView
+        onEditAnswers={() => {
+          window.history.pushState(null, "", "/check");
+          setShowOfflineResults(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -248,6 +275,10 @@ export default function EligibilityWizard() {
 
         {currentStep === "districtCode" ? (
           <div className="space-y-3">
+            <p className="rounded bg-[var(--color-surface-sand)] px-3 py-2 text-xs text-[var(--color-text-muted)]">
+              Note ({DISTRICT_LIST_STATUS}): this district list is optional and currently shows a
+              representative subset. Choose Skip / I don&apos;t know if your district is unlisted.
+            </p>
             {(activeStateRef?.districts ?? []).map((d) => (
               <OptionTile
                 key={d.code}

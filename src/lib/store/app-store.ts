@@ -4,7 +4,6 @@ import type {
   ChecklistStateValue,
   EligibilityEvaluateResponse,
   FarmerProfileInput,
-  SavedProfile,
   TrackedApplication,
   UserAccount,
 } from "../api/types";
@@ -27,7 +26,6 @@ interface AppState {
   savedSchemes: GuestSavedScheme[];
   checklists: Record<string, Record<string, ChecklistStateValue>>;
   applications: TrackedApplication[];
-  helperFarmers: SavedProfile[];
   user: UserAccount | null;
 
   setSelectedStateCode: (code: string) => void;
@@ -41,8 +39,6 @@ interface AppState {
   setChecklistItem: (schemeId: string, docId: string, state: ChecklistStateValue) => void;
   upsertApplication: (app: TrackedApplication) => void;
   removeApplication: (id: string) => void;
-  addHelperFarmer: (profile: SavedProfile) => void;
-  removeHelperFarmer: (id: string) => void;
   setUser: (user: UserAccount | null) => void;
 }
 
@@ -61,7 +57,6 @@ export const useAppStore = create<AppState>()(
       savedSchemes: [],
       checklists: {},
       applications: [],
-      helperFarmers: [],
       user: null,
 
       setSelectedStateCode: (code) => set({ selectedStateCode: code }),
@@ -108,10 +103,6 @@ export const useAppStore = create<AppState>()(
         }),
       removeApplication: (id) =>
         set((s) => ({ applications: s.applications.filter((a) => a.id !== id) })),
-      addHelperFarmer: (profile) =>
-        set((s) => ({ helperFarmers: [profile, ...s.helperFarmers] })),
-      removeHelperFarmer: (id) =>
-        set((s) => ({ helperFarmers: s.helperFarmers.filter((p) => p.id !== id) })),
       setUser: (user) => set({ user }),
     }),
     {
@@ -125,7 +116,6 @@ export const useAppStore = create<AppState>()(
         savedSchemes: s.savedSchemes,
         checklists: s.checklists,
         applications: s.applications,
-        helperFarmers: s.helperFarmers,
       }),
     },
   ),

@@ -1,3 +1,14 @@
+export const STATE_UT_COUNTS = {
+  states: 28,
+  unionTerritories: 8,
+  total: 36,
+} as const;
+
+export const DISTRICT_LIST_STATUS =
+  "INCOMPLETE - SAMPLE SUBSET PENDING OFFICIAL LGD IMPORT" as const;
+
+export const DISTRICTS_COMPLETE = false as const;
+
 export interface DistrictRef {
   code: string;
   name: string;

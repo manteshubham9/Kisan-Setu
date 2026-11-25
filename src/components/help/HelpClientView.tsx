@@ -56,11 +56,12 @@ export function HelpClientView({ contacts }: { contacts: ContactHelpline[] }) {
       return;
     }
     const api = await getApiClient();
-    await api.submitReport({
-      kind: "CALLBACK_REQUEST",
+    await api.requestCallback({
       contactPhone: cbPhone.trim(),
-      description: cbNote.trim() || "Callback requested for scheme guidance",
+      preferredLanguage: locale,
+      note: cbNote.trim() || "Callback requested for scheme guidance",
       consentGiven: true,
+      retentionNote: "Phone number used once for vetted partner callback and deleted within 14 days.",
     });
     setCbDone(true);
     setCbPhone("");
@@ -182,7 +183,8 @@ export function HelpClientView({ contacts }: { contacts: ContactHelpline[] }) {
             {t("callbackTitle")}
           </h2>
           <p className="text-sm text-[var(--color-text-muted)]">
-            Routed to vetted CSC / FPO / KVK partners. Always free — zero agent fees.
+            Routed via dedicated callback request to vetted CSC / FPO / KVK partners. Always free —
+            phone number is deleted within 14 days.
           </p>
 
           {cbDone ? (

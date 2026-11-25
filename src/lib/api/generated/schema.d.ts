@@ -495,7 +495,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Report scheme error, suspicious site, or request helper callback */
+        /** Report scheme error, suspicious site, or broken link */
         post: {
             parameters: {
                 query?: never;
@@ -516,6 +516,55 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["ReportResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/callback-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a consent-recorded partner callback with explicit retention notice */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CallbackRequestPayload"];
+                };
+            };
+            responses: {
+                /** @description Callback queued */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CallbackRequestResponse"];
+                    };
+                };
+                /** @description Consent or phone validation failed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
                     };
                 };
             };
@@ -1143,6 +1192,57 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["TrackedApplication"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/applications/{applicationId}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a short-lived signed upload URL for an application proof attachment */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    applicationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AttachmentUploadRequest"];
+                };
+            };
+            responses: {
+                /** @description Signed upload target issued */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SignedUploadResponse"];
+                    };
+                };
+                /** @description Unsupported file type or size */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
                     };
                 };
             };
@@ -1804,12 +1904,46 @@ export interface components {
         };
         ReportRequest: {
             /** @enum {string} */
-            kind: "SCHEME_ERROR" | "SUSPICIOUS_SITE" | "BROKEN_LINK" | "CALLBACK_REQUEST";
+            kind: "SCHEME_ERROR" | "SUSPICIOUS_SITE" | "BROKEN_LINK";
             schemeSlug?: string;
             suspiciousUrl?: string;
             description: string;
-            contactPhone?: string;
-            consentGiven?: boolean;
+        };
+        CallbackRequestPayload: {
+            contactPhone: string;
+            schemeSlug?: string;
+            /** @enum {string} */
+            preferredLanguage?: "en" | "hi" | "mr";
+            note?: string;
+            /** @enum {boolean} */
+            consentGiven: true;
+            retentionNote: string;
+        };
+        CallbackRequestResponse: {
+            id: string;
+            /** @enum {string} */
+            status: "QUEUED";
+            retentionNote: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            receivedAt: string;
+        };
+        AttachmentUploadRequest: {
+            fileName: string;
+            /** @enum {string} */
+            mimeType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+            sizeBytes: number;
+        };
+        SignedUploadResponse: {
+            attachmentId: string;
+            /** Format: uri */
+            uploadUrl: string;
+            /** Format: date-time */
+            expiresAt: string;
+            headers?: {
+                [key: string]: string;
+            };
         };
         ReportResponse: {
             id: string;

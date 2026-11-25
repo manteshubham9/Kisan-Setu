@@ -1,14 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Printer, UserPlus } from "lucide-react";
+import { Printer, ShieldCheck, Trash2, UserPlus } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
-import type { SavedProfile } from "@/lib/api/types";
 import { INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
+import {
+  addHelperFarmerToVault,
+  listHelperFarmers,
+  removeHelperFarmerFromVault,
+  wipeHelperVault,
+  type HelperFarmerMinRecord,
+} from "@/lib/offline/helper-vault";
 import { useAppStore } from "@/lib/store/app-store";
 import { Button } from "../ui/Button";
 
@@ -23,34 +29,27 @@ const HelperFarmerSchema = z.object({
   }),
 });
 
-function createHelperProfile(data: z.infer<typeof HelperFarmerSchema>): SavedProfile {
-  return {
-    id: "hf-" + Math.random().toString(36).slice(2, 10),
-    label: data.label.trim(),
-    stateCode: data.stateCode,
-    tenure: data.tenure,
-    landRange: data.landRange,
-    hasBankAccount: data.hasBankAccount,
-    activities: [],
-    crops: [],
-    isHelperManaged: true,
-    consentRecorded: true,
-    updatedAt: new Date().toISOString(),
-  };
-}
-
 export function HelperModeView() {
   const t = useTranslations("helper");
   const tc = useTranslations("common");
   const router = useRouter();
 
-  const helperFarmers = useAppStore((s) => s.helperFarmers);
-  const addHelperFarmer = useAppStore((s) => s.addHelperFarmer);
-  const removeHelperFarmer = useAppStore((s) => s.removeHelperFarmer);
   const updateWizardProfile = useAppStore((s) => s.updateWizardProfile);
   const setWizardStep = useAppStore((s) => s.setWizardStep);
 
-  const [selectedSummary, setSelectedSummary] = useState<SavedProfile | null>(null);
+  const [farmers, setFarmers] = useState<HelperFarmerMinRecord[]>([]);
+  const [vaultEncrypted, setVaultEncrypted] = useState<boolean | null>(null);
+  const [selectedSummary, setSelectedSummary] = useState<HelperFarmerMinRecord | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void listHelperFarmers().then((list) => {
+      if (active) setFarmers(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const form = useForm<z.infer<typeof HelperFarmerSchema>>({
     resolver: zodResolver(HelperFarmerSchema),
@@ -63,10 +62,21 @@ export function HelperModeView() {
     },
   });
 
-  const onSubmit = form.handleSubmit((data) => {
-    const profile = createHelperProfile(data);
-    addHelperFarmer(profile);
-    setSelectedSummary(profile);
+  const onSubmit = form.handleSubmit(async (data) => {
+    const { record, encrypted } = await addHelperFarmerToVault({
+      label: data.label,
+      stateCode: data.stateCode,
+      tenure: data.tenure,
+      landRange: data.landRange,
+      hasBankAccount: data.hasBankAccount,
+      consent: {
+        granted: data.consentRecorded,
+        textVersion: "v1.0-dpdp",
+      },
+    });
+    setVaultEncrypted(encrypted);
+    setFarmers((prev) => [record, ...prev]);
+    setSelectedSummary(record);
     form.reset({
       label: "",
       stateCode: data.stateCode,
@@ -76,17 +86,29 @@ export function HelperModeView() {
     });
   });
 
-  const runEligibilityForFarmer = (p: SavedProfile) => {
+  const runEligibilityForFarmer = (p: HelperFarmerMinRecord) => {
     updateWizardProfile({
       stateCode: p.stateCode,
       tenure: p.tenure,
       landRange: p.landRange,
       hasBankAccount: p.hasBankAccount,
-      activities: p.activities ?? [],
-      crops: p.crops ?? [],
+      activities: [],
+      crops: [],
     });
     setWizardStep(0);
     router.push("/check/results");
+  };
+
+  const handleDeleteOne = async (id: string) => {
+    await removeHelperFarmerFromVault(id);
+    setFarmers((prev) => prev.filter((x) => x.id !== id));
+    if (selectedSummary?.id === id) setSelectedSummary(null);
+  };
+
+  const handleWipeAll = async () => {
+    await wipeHelperVault();
+    setFarmers([]);
+    setSelectedSummary(null);
   };
 
   return (
@@ -94,6 +116,14 @@ export function HelperModeView() {
       <div className="no-print space-y-2">
         <h1 className="text-3xl font-bold text-[var(--color-text-ink)]">{t("title")}</h1>
         <p className="text-base text-[var(--color-text-muted)]">{t("subtitle")}</p>
+        <p className="inline-flex items-center gap-1.5 rounded bg-[var(--color-trust-verified-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--color-trust-verified-text)]">
+          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+          <span>
+            Minimum fields only · WebCrypto AES-GCM encrypted at rest
+            {vaultEncrypted === false ? " (fallback unencrypted)" : ""} · Auto-expires in{" "}
+            {Number(process.env.NEXT_PUBLIC_HELPER_TTL_HOURS) || 24}h · Wiped on sign-out
+          </span>
+        </p>
       </div>
 
       <form
@@ -196,16 +226,24 @@ export function HelperModeView() {
       </form>
 
       <section className="no-print space-y-3">
-        <h2 className="text-xl font-bold text-[var(--color-text-ink)]">
-          Assisted farmer list ({helperFarmers.length})
-        </h2>
-        {helperFarmers.length === 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-bold text-[var(--color-text-ink)]">
+            Assisted farmer list ({farmers.length})
+          </h2>
+          {farmers.length > 0 ? (
+            <Button variant="danger" onClick={handleWipeAll}>
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              <span>Wipe all helper records now</span>
+            </Button>
+          ) : null}
+        </div>
+        {farmers.length === 0 ? (
           <p className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-white)] p-5 text-[var(--color-text-muted)]">
             {tc("emptyTitle")}
           </p>
         ) : (
           <ul className="space-y-3">
-            {helperFarmers.map((p) => (
+            {farmers.map((p) => (
               <li
                 key={p.id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-white)] p-4"
@@ -213,7 +251,9 @@ export function HelperModeView() {
                 <div>
                   <p className="font-bold text-[var(--color-text-ink)]">{p.label}</p>
                   <p className="text-sm text-[var(--color-text-muted)]">
-                    State: {p.stateCode} · Tenure: {p.tenure} · Land: {p.landRange} · Consent recorded
+                    State: {p.stateCode} · Tenure: {p.tenure} · Land: {p.landRange} · Consent:{" "}
+                    {p.consent.textVersion} ({new Date(p.consent.recordedAt).toLocaleDateString("en-IN")}) ·
+                    Expires: {new Date(p.expiresAt).toLocaleString("en-IN")}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -230,7 +270,7 @@ export function HelperModeView() {
                     <Printer className="h-4 w-4" aria-hidden="true" />
                     <span>{t("printSummary")}</span>
                   </Button>
-                  <Button variant="ghost" onClick={() => removeHelperFarmer(p.id)}>
+                  <Button variant="ghost" onClick={() => handleDeleteOne(p.id)}>
                     {tc("remove")}
                   </Button>
                 </div>
@@ -263,7 +303,9 @@ export function HelperModeView() {
             </div>
             <div>
               <dt className="font-bold">Consent Recorded</dt>
-              <dd>{selectedSummary.consentRecorded ? "Yes" : "No"}</dd>
+              <dd>
+                Yes ({selectedSummary.consent.textVersion} · {selectedSummary.consent.recordedAt})
+              </dd>
             </div>
           </dl>
         </section>

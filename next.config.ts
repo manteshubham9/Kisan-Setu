@@ -13,6 +13,7 @@ export default withNextIntl({
     ? {
         resolveAlias: {
           "@/lib/api/mock-client": "./src/lib/api/mock-disabled.ts",
+          "@/lib/api/mock-hints": "./src/lib/api/mock-disabled.ts",
           "@/mocks/browser": "./src/lib/api/mock-disabled.ts",
           "@/mocks/handlers": "./src/lib/api/mock-disabled.ts",
           "@fixtures/schemes.fixture": "./src/lib/api/mock-disabled.ts",
@@ -27,6 +28,7 @@ export default withNextIntl({
       config.resolve.alias = {
         ...config.resolve.alias,
         "@/lib/api/mock-client": false,
+        "@/lib/api/mock-hints": false,
         "@/mocks/browser": false,
         "@/mocks/handlers": false,
       };

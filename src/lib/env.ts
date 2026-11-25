@@ -7,6 +7,7 @@ const EnvSchema = z
     NEXT_PUBLIC_OFFICIAL_DOMAIN_ALLOWLIST: z
       .string()
       .default("gov.in,nic.in,pmkisan.gov.in,pmfby.gov.in,agricoop.nic.in,mahadbt.maharashtra.gov.in,csc.gov.in"),
+    NEXT_PUBLIC_HELPER_TTL_HOURS: z.coerce.number().positive().default(24),
   })
   .superRefine((data, ctx) => {
     if (data.NEXT_PUBLIC_API_MODE === "http" && !data.NEXT_PUBLIC_API_BASE_URL) {
@@ -24,6 +25,8 @@ export const env = EnvSchema.parse({
     process.env.NEXT_PUBLIC_API_BASE_URL || undefined,
   NEXT_PUBLIC_OFFICIAL_DOMAIN_ALLOWLIST:
     process.env.NEXT_PUBLIC_OFFICIAL_DOMAIN_ALLOWLIST || undefined,
+  NEXT_PUBLIC_HELPER_TTL_HOURS:
+    process.env.NEXT_PUBLIC_HELPER_TTL_HOURS || undefined,
 });
 
 export function getOfficialDomainAllowlist(): string[] {

@@ -114,6 +114,11 @@ export const mockApiClient: ApiClient = {
     runMock(() => httpApiClient.getContacts(state), () => mockStore.getContacts(state)),
   submitReport: (payload) =>
     runMock(() => httpApiClient.submitReport(payload), () => mockStore.submitReport(payload)),
+  requestCallback: (payload) =>
+    runMock(
+      () => httpApiClient.requestCallback(payload),
+      () => mockStore.requestCallback(payload),
+    ),
   requestOtp: (payload) =>
     runMock(
       () => httpApiClient.requestOtp(payload),
@@ -138,6 +143,10 @@ export const mockApiClient: ApiClient = {
   logout: async () => {
     await runMock(() => httpApiClient.logout(), () => mockStore.logout());
     setAuthToken(null);
+    if (typeof window !== "undefined") {
+      const { wipeHelperVault } = await import("../offline/helper-vault");
+      await wipeHelperVault();
+    }
   },
   getMe: () => runMock(() => httpApiClient.getMe(), () => mockStore.getMe()),
   patchMe: (payload) =>
@@ -145,6 +154,10 @@ export const mockApiClient: ApiClient = {
   deleteMe: async () => {
     await runMock(() => httpApiClient.deleteMe(), () => mockStore.deleteMe());
     setAuthToken(null);
+    if (typeof window !== "undefined") {
+      const { wipeHelperVault } = await import("../offline/helper-vault");
+      await wipeHelperVault();
+    }
   },
   getProfiles: () =>
     runMock(() => httpApiClient.getProfiles(), () => mockStore.getProfiles()),
@@ -189,6 +202,11 @@ export const mockApiClient: ApiClient = {
     runMock(
       () => httpApiClient.addApplicationEvent(id, payload),
       () => mockStore.addApplicationEvent(id, payload),
+    ),
+  requestAttachmentUpload: (id, payload) =>
+    runMock(
+      () => httpApiClient.requestAttachmentUpload(id, payload),
+      () => mockStore.requestAttachmentUpload(id, payload),
     ),
   getUserChecklist: (schemeId) =>
     runMock(

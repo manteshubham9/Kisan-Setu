@@ -271,7 +271,7 @@
     "subtitle": "Optional — discovery and eligibility checks always work without login.",
     "phoneLabel": "10-digit mobile number",
     "requestOtp": "Send OTP",
-    "otpLabel": "6-digit OTP (mock dev code: 123456)",
+    "otpLabel": "6-digit OTP",
     "verifyOtp": "Verify & sign in",
     "logout": "Sign out",
     "noSensitiveNote": "We only ask for your mobile number for KisanSetu sign-in — never Aadhaar or government portal OTPs."

@@ -55,6 +55,7 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
     localMatch?.stage ?? "UNDER_PROCESS",
   );
   const [rejectionReason, setRejectionReason] = useState(localMatch?.rejectionReason ?? "");
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
 
   useEffect(() => {
     if (localMatch || !user) return;
@@ -130,12 +131,36 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
     setNoteInput("");
   };
 
-  const handlePhotoProof = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []).map((f) => f.name);
-    if (files.length === 0) return;
+  const handlePhotoProof = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowedMime =
+      file.type === "image/png" ||
+      file.type === "image/webp" ||
+      file.type === "application/pdf"
+        ? file.type
+        : "image/jpeg";
+
+    if (user && !app.id.startsWith("app-local-")) {
+      try {
+        const api = await getApiClient();
+        const signed = await api.requestAttachmentUpload(app.id, {
+          fileName: file.name,
+          mimeType: allowedMime,
+          sizeBytes: Math.max(1, file.size),
+        });
+        setUploadStatus(`Signed upload ready (${signed.attachmentId}, expires ${signed.expiresAt}).`);
+      } catch {
+        setUploadStatus("Saved locally; signed upload unavailable right now.");
+      }
+    } else {
+      setUploadStatus("Receipt filename recorded on this device.");
+    }
+
     const updated: TrackedApplication = {
       ...app,
-      proofPhotoNames: [...(app.proofPhotoNames ?? []), ...files],
+      proofPhotoNames: [...(app.proofPhotoNames ?? []), file.name],
       updatedAt: new Date().toISOString(),
     };
     setApp(updated);
@@ -232,6 +257,11 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
         {(app.proofPhotoNames?.length ?? 0) > 0 ? (
           <p className="text-xs text-[var(--color-text-muted)]">
             Attached proof refs: {app.proofPhotoNames?.join(", ")}
+          </p>
+        ) : null}
+        {uploadStatus ? (
+          <p role="status" className="text-xs font-medium text-[var(--color-primary)]">
+            {uploadStatus}
           </p>
         ) : null}
 

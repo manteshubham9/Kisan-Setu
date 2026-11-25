@@ -17,8 +17,11 @@ import { evaluateEligibilityBatch, isEvaluableState } from "@/lib/rule-engine";
 import { estimateBenefitFromFormula } from "@/lib/rule-engine/calculator";
 import type {
   ApplicationEventCreate,
+  AttachmentUploadRequest,
   AuthSessionResponse,
   BenefitEstimateRequest,
+  CallbackRequestPayload,
+  CallbackRequestResponse,
   ChecklistStateValue,
   CreateApplicationPayload,
   EligibilityEvaluateRequest,
@@ -31,6 +34,7 @@ import type {
   SavedProfileCreate,
   SavedSchemeEntry,
   SchemesQueryParams,
+  SignedUploadResponse,
   StateSummary,
   TrackedApplication,
   UserAccount,
@@ -288,6 +292,34 @@ export const mockStore = {
     return { id: item.id, status: "QUEUED" as const, receivedAt: item.receivedAt };
   },
 
+  requestCallback(payload: CallbackRequestPayload): CallbackRequestResponse {
+    if (!payload.consentGiven) {
+      throw makeProblem(
+        400,
+        "CONSENT_REQUIRED",
+        "Consent required",
+        "Farmer consent must be granted before requesting a callback.",
+      );
+    }
+    if (!/^[6-9][0-9]{9}$/.test(payload.contactPhone)) {
+      throw makeProblem(
+        400,
+        "VALIDATION_FAILED",
+        "Invalid phone",
+        "Enter a valid 10-digit Indian mobile number.",
+      );
+    }
+    const now = new Date();
+    const expires = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+    return {
+      id: "cb-" + now.getTime().toString(36),
+      status: "QUEUED",
+      retentionNote: payload.retentionNote,
+      expiresAt: expires.toISOString(),
+      receivedAt: now.toISOString(),
+    };
+  },
+
   requestOtp(phone: string) {
     if (!/^[6-9][0-9]{9}$/.test(phone)) {
       throw makeProblem(400, "VALIDATION_FAILED", "Invalid phone", "Enter a 10-digit Indian mobile number.");
@@ -497,6 +529,32 @@ export const mockStore = {
     app.stage = payload.toStage;
     app.updatedAt = now;
     return { ...app };
+  },
+
+  requestAttachmentUpload(
+    applicationId: string,
+    payload: AttachmentUploadRequest,
+  ): SignedUploadResponse {
+    this.getApplicationById(applicationId);
+    if (payload.sizeBytes <= 0 || payload.sizeBytes > 5_242_880) {
+      throw makeProblem(
+        400,
+        "VALIDATION_FAILED",
+        "Invalid attachment size",
+        "File size must be between 1 byte and 5 MB.",
+      );
+    }
+    const id = "att-" + Date.now().toString(36);
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+    return {
+      attachmentId: id,
+      uploadUrl: `https://storage.kisansetu.invalid/signed-upload/${encodeURIComponent(applicationId)}/${id}`,
+      expiresAt,
+      headers: {
+        "x-amz-server-side-encryption": "AES256",
+        "content-type": payload.mimeType,
+      },
+    };
   },
 
   getUserChecklist(schemeId: string): UserChecklistState {

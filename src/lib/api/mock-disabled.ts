@@ -9,3 +9,7 @@ export const mockApiClient: ApiClient = new Proxy({} as ApiClient, {
 export async function ensureMswReady(): Promise<void> {
   // No-op in HTTP production build
 }
+
+export function getMockOtpHint(): string | null {
+  return null;
+}

@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
 import { getApiClient, ApiClientError } from "@/lib/api";
-import { isMockMode } from "@/lib/env";
+import { getPublicApiMode } from "@/lib/public-config";
 import { useAppStore } from "@/lib/store/app-store";
 import { Button } from "../ui/Button";
 
@@ -27,6 +27,13 @@ export function AuthOtpPanel({ onAuthenticated }: { onAuthenticated?: () => void
   const [phoneUsed, setPhoneUsed] = useState("");
   const [maskedPhone, setMaskedPhone] = useState("");
   const [serverError, setServerError] = useState<string | null>(null);
+  const [mockOtpHint, setMockOtpHint] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_API_MODE !== "http" && getPublicApiMode() === "mock") {
+      void import("@/lib/api/mock-hints").then((m) => setMockOtpHint(m.getMockOtpHint()));
+    }
+  }, []);
 
   const phoneForm = useForm<z.infer<typeof PhoneSchema>>({
     resolver: zodResolver(PhoneSchema),
@@ -85,7 +92,7 @@ export function AuthOtpPanel({ onAuthenticated }: { onAuthenticated?: () => void
             Signed in as {user.maskedPhone}
           </p>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Sync enabled across devices when online.
+            Sync enabled across devices when online. Helper vault clears on sign-out.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -141,8 +148,7 @@ export function AuthOtpPanel({ onAuthenticated }: { onAuthenticated?: () => void
       ) : (
         <form onSubmit={handleVerifyOtp} className="space-y-3">
           <p className="text-sm text-[var(--color-text-muted)]">
-            OTP requested for {maskedPhone}.{" "}
-            {isMockMode() ? "Use mock OTP: 123456" : ""}
+            OTP requested for {maskedPhone}. {mockOtpHint ?? ""}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <label className="flex-1 space-y-1 text-sm font-semibold">
@@ -150,7 +156,7 @@ export function AuthOtpPanel({ onAuthenticated }: { onAuthenticated?: () => void
               <input
                 type="text"
                 inputMode="numeric"
-                placeholder="123456"
+                placeholder="6-digit code"
                 {...otpForm.register("otp")}
                 className="min-h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-border)] px-3"
               />

@@ -3,6 +3,12 @@ import { http, HttpResponse } from "msw";
 import { server } from "@/mocks/server";
 import { resetMockState } from "@/mocks/mock-store";
 import { getApiClient, ApiClientError } from "@/lib/api";
+import {
+  DISTRICT_LIST_STATUS,
+  DISTRICTS_COMPLETE,
+  INDIAN_STATES_AND_UTS,
+  STATE_UT_COUNTS,
+} from "@/lib/data/indian-states";
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {
@@ -25,7 +31,16 @@ describe("ApiClient (mock MSW + http contract)", () => {
     }
   });
 
-  it("returns all 36 Indian states and UTs with coverage statuses", async () => {
+  it("verifies exactly 28 states + 8 UTs with incomplete district list flag", async () => {
+    const statesOnly = INDIAN_STATES_AND_UTS.filter((s) => s.type === "STATE");
+    const utsOnly = INDIAN_STATES_AND_UTS.filter((s) => s.type === "UT");
+    expect(statesOnly.length).toBe(STATE_UT_COUNTS.states);
+    expect(utsOnly.length).toBe(STATE_UT_COUNTS.unionTerritories);
+    expect(INDIAN_STATES_AND_UTS.length).toBe(36);
+    expect(new Set(INDIAN_STATES_AND_UTS.map((s) => s.lgdCode)).size).toBe(36);
+    expect(DISTRICTS_COMPLETE).toBe(false);
+    expect(DISTRICT_LIST_STATUS).toContain("INCOMPLETE");
+
     const client = await getApiClient();
     const states = await client.getStates();
     expect(states.length).toBe(36);
@@ -33,6 +48,28 @@ describe("ApiClient (mock MSW + http contract)", () => {
     const ga = states.find((s) => s.code === "GA");
     expect(mh?.coverageStatus).toBe("PARTIALLY_VERIFIED");
     expect(ga?.coverageStatus).toBe("NOT_STARTED");
+  });
+
+  it("supports dedicated POST /callback-requests and POST /me/applications/{id}/attachments", async () => {
+    const client = await getApiClient();
+
+    const cb = await client.requestCallback({
+      contactPhone: "9876543210",
+      preferredLanguage: "mr",
+      note: "Help with drip documents",
+      consentGiven: true,
+      retentionNote: "Deleted within 14 days",
+    });
+    expect(cb.status).toBe("QUEUED");
+    expect(cb.retentionNote).toContain("14 days");
+
+    const upload = await client.requestAttachmentUpload("app-sample-1", {
+      fileName: "receipt.jpg",
+      mimeType: "image/jpeg",
+      sizeBytes: 102400,
+    });
+    expect(upload.uploadUrl).toContain("signed-upload");
+    expect(upload.attachmentId).toBeTruthy();
   });
 
   it("handles OTP auth lifecycle and DPDP data export", async () => {

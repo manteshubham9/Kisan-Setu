@@ -4,7 +4,15 @@ import { join, relative } from "node:path";
 const ALLOWED_SOURCE_PREFIXES = [
   "src/lib/api/mock-client.ts",
   "src/lib/api/mock-disabled.ts",
+  "src/lib/api/mock-hints.ts",
   "src/mocks/",
+];
+
+const FORBIDDEN_PROD_CHECKS = [
+  { label: "FIXTURES_ARE_NOT_REAL", test: (s) => s.includes("FIXTURES_ARE_NOT_REAL") },
+  { label: "[SAMPLE]", test: (s) => s.includes("[SAMPLE]") },
+  { label: "Mock dev OTP", test: (s) => s.includes("Mock dev OTP") },
+  { label: "123456 (mock OTP)", test: (s) => /(?<![0-9])123456(?![0-9])/.test(s) },
 ];
 
 function walk(dir) {
@@ -43,13 +51,15 @@ const postBuild = process.argv.includes("--post-build");
 
 if (isHttpMode && postBuild && existsSync(".next")) {
   const buildFiles = [...walk(".next/static"), ...walk(".next/server")].filter((f) =>
-    /\.(js|mjs|html)$/.test(f),
+    /\.(js|mjs|html|rsc|json)$/.test(f),
   );
   for (const file of buildFiles) {
     const rel = relative(process.cwd(), file).replace(/\\/g, "/");
     const content = readFileSync(file, "utf8");
-    if (content.includes("FIXTURES_ARE_NOT_REAL") || content.includes("[SAMPLE] ")) {
-      errors.push(`Fixture payload leaked into HTTP build artifact: ${rel}`);
+    for (const check of FORBIDDEN_PROD_CHECKS) {
+      if (check.test(content)) {
+        errors.push(`Forbidden mock/fixture token "${check.label}" leaked into HTTP build artifact: ${rel}`);
+      }
     }
   }
 }

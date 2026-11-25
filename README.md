@@ -22,10 +22,11 @@ Open [http://localhost:3000](http://localhost:3000). By default `NEXT_PUBLIC_API
 ### Useful Commands (all cross-platform Node scripts)
 - `pnpm typecheck` — strict TypeScript check (`tsc --noEmit`)
 - `pnpm lint` — ESLint + forbidden-wording scanner + raw-hex-color check
-- `pnpm test` — Vitest unit tests (pure-TS rule engine, benefit calculator, MSW + HTTP `ApiClient`)
-- `pnpm test:e2e` — Playwright smoke test (`Home -> wizard -> results -> scheme detail -> checklist -> apply guide -> track application`)
+- `pnpm test` — Vitest unit tests (rule engine, benefit calculator, helper WebCrypto vault, MSW + HTTP `ApiClient`, guardrail negative tests)
+- `pnpm test:contract` — HTTP contract test running `httpApiClient` against a live Stoplight Prism OpenAPI 3.1 mock server (`openapi/openapi.yaml`)
+- `pnpm test:e2e` — Playwright smoke, WCAG 2.2 AA `axe-core` accessibility audit (`/`, `/schemes`, `/schemes/[slug]`, `/check`, `/check/results`, `/me`), and offline wizard test across `mobile-360` (`360x800`) and `desktop-1280` (`1280x800`)
 - `pnpm gen:api` — regenerate `src/lib/api/generated/schema.d.ts` from `openapi/openapi.yaml`
-- `pnpm build` — fixture-import guard + `next build` + HTTP fixture-leak scan + Workbox `public/sw.js` generation + home JS bundle size report
+- `pnpm build` — fixture-import guard + `next build` + HTTP fixture/OTP-leak scan + Workbox `public/sw.js` generation + home JS bundle size report
 
 ---
 
@@ -38,15 +39,16 @@ Copy `.env.example` to `.env.local` when connecting a live backend:
 | `NEXT_PUBLIC_API_MODE` | `mock` (default) \| `http` | Switches between MSW sample fixtures and live HTTP `fetch` |
 | `NEXT_PUBLIC_API_BASE_URL` | e.g. `https://api.example.in/api/v1` | Required when `NEXT_PUBLIC_API_MODE=http` |
 | `NEXT_PUBLIC_OFFICIAL_DOMAIN_ALLOWLIST` | Comma-separated domains | Extends base `gov.in,nic.in` allowlist for `ExternalOfficialLink` |
+| `NEXT_PUBLIC_HELPER_TTL_HOURS` | Positive number (default `24`) | Auto-expiry window for encrypted Helper Mode records |
 
-### Production HTTP Build (Zero Fixtures)
+### Production HTTP Build (Zero Fixtures or Mock Secrets)
 ```powershell
 $env:NEXT_PUBLIC_API_MODE="http"
 $env:NEXT_PUBLIC_API_BASE_URL="https://api.kisansetu.example/api/v1"
 $env:API_MODE="http"
 pnpm build
 ```
-`next.config.ts` aliases mock/fixture modules out during `http` builds, and `scripts/check-no-fixtures.mjs` scans `.next/` and fails the build if any fixture content leaks into production artifacts.
+`next.config.ts` aliases mock/fixture/mock-hint modules out during `http` builds, and `scripts/check-no-fixtures.mjs` scans `.next/static` and `.next/server` for `FIXTURES_ARE_NOT_REAL`, `[SAMPLE]`, and `123456`, failing the build if any token leaks.
 
 ---
 
@@ -56,15 +58,15 @@ pnpm build
 2. Every scheme-derived payload MUST include the `Trust` envelope (`class`, `verificationState`, `sources`, etc.).
 3. Errors MUST use RFC 9457 `application/problem+json` (`ProblemDetails`) with stable `code` and `traceId`.
 4. `POST /eligibility/evaluate` NEVER returns an `eligible` boolean; return enumerated `outcome` (`LIKELY | MAYBE | ALMOST | NOT_ELIGIBLE | CANNOT_TELL`), `reasons[]`, `missing[]`, `nextStep`, `estimatedBenefit`, and `trust` (`class: "PRELIMINARY"`).
-5. When changing `openapi/openapi.yaml`, run `pnpm gen:api` to regenerate `src/lib/api/generated/schema.d.ts`.
+5. Callback requests use the dedicated `POST /callback-requests` endpoint (requiring `consentGiven: true` and `retentionNote`), NOT `/reports`.
+6. Application receipt proof uploads use `POST /me/applications/{applicationId}/attachments` to issue a short-lived signed upload target.
+7. When changing `openapi/openapi.yaml`, run `pnpm gen:api` to regenerate `src/lib/api/generated/schema.d.ts` and `pnpm test:contract` to validate against Prism.
 
 ---
 
-## 4. How Mock Data Is Flagged
+## 4. Data Integrity, Helper Vault & Mock Flagging
 
-- All sample records live exclusively in [`fixtures/`](fixtures/).
-- Every fixture file exports `FIXTURES_ARE_NOT_REAL = true`.
-- Every sample scheme title starts with `"[SAMPLE] "` and sets `fixtures: true`.
-- ESLint (`no-restricted-imports`) and `scripts/check-no-fixtures.mjs` forbid importing `fixtures/` from pages or UI components.
-- Whenever `NEXT_PUBLIC_API_MODE=mock`, the UI displays a persistent top warning banner: **"Sample data — not real schemes."**
-- Hindi (`messages/hi.json`) and Marathi (`messages/mr.json`) UI strings carry `"_meta": { "status": "DRAFT - NEEDS REVIEW" }` and display a `"DRAFT - NEEDS REVIEW"` badge in the language picker until reviewed by a steward.
+- **States & Districts (`src/lib/data/indian-states.ts`)**: Contains all **28 States + 8 Union Territories (36 total)** with official LGD state codes. The nested `districts` list is explicitly marked `DISTRICT_LIST_STATUS = "INCOMPLETE - SAMPLE SUBSET PENDING OFFICIAL LGD IMPORT"` (`DISTRICTS_COMPLETE = false`) and remains optional in the eligibility wizard until the official LGD district table is imported.
+- **Helper Mode Vault (`src/lib/offline/helper-vault.ts`)**: Stores only minimum fields (`label`, `stateCode`, `tenure`, `landRange`, `hasBankAccount`) with a per-farmer consent record, encrypts at rest via WebCrypto `AES-GCM` when `crypto.subtle` is available, auto-expires records after `NEXT_PUBLIC_HELPER_TTL_HOURS`, and wipes all records and keys on logout.
+- **Mock Fixtures (`fixtures/`)**: Every file exports `FIXTURES_ARE_NOT_REAL = true`, every sample scheme title starts with `"[SAMPLE] "` and sets `fixtures: true`, and `NEXT_PUBLIC_API_MODE=mock` displays a persistent **"Sample data — not real schemes."** banner.
+- **Draft Locales**: Hindi (`messages/hi.json`) and Marathi (`messages/mr.json`) strings carry `"_meta": { "status": "DRAFT - NEEDS REVIEW" }` and display a `"DRAFT - NEEDS REVIEW"` badge until verified by a content steward.

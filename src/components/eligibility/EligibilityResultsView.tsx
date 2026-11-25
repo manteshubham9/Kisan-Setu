@@ -12,6 +12,8 @@ import {
   type EligibilityResultItem,
 } from "@/lib/api";
 import { formatInr, pickLocalized } from "@/lib/format";
+import { getCachedRuleset } from "@/lib/offline/db";
+import { evaluateEligibilityBatch } from "@/lib/rule-engine";
 import { useAppStore } from "@/lib/store/app-store";
 import { SourceDrawer } from "../trust/SourceDrawer";
 import { TrustBadge } from "../trust/TrustBadge";
@@ -58,7 +60,11 @@ function buildLocalTrackedApp(res: EligibilityResultItem) {
   };
 }
 
-export default function EligibilityResultsView() {
+export default function EligibilityResultsView({
+  onEditAnswers,
+}: {
+  onEditAnswers?: () => void;
+}) {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("results");
   const tc = useTranslations("common");
@@ -93,10 +99,8 @@ export default function EligibilityResultsView() {
     };
 
     try {
-      const dbMod = await import("@/lib/offline/db");
-      const cached = await dbMod.getCachedRuleset(profile.stateCode);
+      const cached = await getCachedRuleset(profile.stateCode);
       if (!navigator.onLine && cached) {
-        const { evaluateEligibilityBatch } = await import("@/lib/rule-engine");
         setLastEvaluation(
           evaluateEligibilityBatch(cached.bundle.schemes, profile, `${cached.rulesetVersion} (offline)`),
         );
@@ -131,10 +135,8 @@ export default function EligibilityResultsView() {
     };
     async function initEval() {
       try {
-        const dbMod = await import("@/lib/offline/db");
-        const cached = await dbMod.getCachedRuleset(profile.stateCode);
+        const cached = await getCachedRuleset(profile.stateCode);
         if (!navigator.onLine && cached) {
-          const { evaluateEligibilityBatch } = await import("@/lib/rule-engine");
           if (active) {
             setLastEvaluation(
               evaluateEligibilityBatch(
@@ -317,12 +319,18 @@ export default function EligibilityResultsView() {
             {t("rulesetMeta", { version: evalData.rulesetVersion })}
           </p>
         </div>
-        <Link
-          href="/check"
-          className="inline-flex min-h-12 items-center rounded-[var(--radius-input)] border-2 border-[var(--color-primary)] px-4 py-2 font-semibold text-[var(--color-text-ink)]"
-        >
-          {t("editAnswers")}
-        </Link>
+        {onEditAnswers ? (
+          <Button variant="secondary" onClick={onEditAnswers}>
+            {t("editAnswers")}
+          </Button>
+        ) : (
+          <Link
+            href="/check"
+            className="inline-flex min-h-12 items-center rounded-[var(--radius-input)] border-2 border-[var(--color-primary)] px-4 py-2 font-semibold text-[var(--color-text-ink)]"
+          >
+            {t("editAnswers")}
+          </Link>
+        )}
       </div>
 
       {trackedNotice ? (

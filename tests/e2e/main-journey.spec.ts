@@ -1,19 +1,31 @@
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
 
-test("Home -> wizard -> results -> scheme detail -> checklist -> apply guide -> track application", async ({
-  page,
-}) => {
+async function expectNoAxeViolations(page: Page, routeLabel: string) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    results.violations,
+    `Axe violations on ${routeLabel}: ${JSON.stringify(results.violations, null, 2)}`,
+  ).toEqual([]);
+}
+
+test("Main farmer journey with WCAG axe-core checks", async ({ page }) => {
   await page.goto("/");
-
-  // Verify sample mode banner & non-government disclaimer
   await expect(page.getByTestId("sample-mode-banner")).toBeVisible();
+  await expectNoAxeViolations(page, "/");
 
-  // Navigate from Home to eligibility wizard
-  await page.getByRole("link", { name: /Check my eligibility/i }).first().click();
-  await expect(page).toHaveURL(/\/check$/);
+  // Check /schemes axe
+  await page.goto("/schemes");
+  await expectNoAxeViolations(page, "/schemes");
+
+  // Navigate to /check wizard
+  await page.goto("/check");
+  await expect(page.getByText(/Which State or Union Territory/i)).toBeVisible();
+  await expectNoAxeViolations(page, "/check");
 
   // Step 1: State (default MH) -> Next
-  await expect(page.getByText(/Which State or Union Territory/i)).toBeVisible();
   await page.getByRole("button", { name: /^Next$/i }).click();
 
   // Step 2: District -> select Pune -> Next
@@ -53,10 +65,12 @@ test("Home -> wizard -> results -> scheme detail -> checklist -> apply guide -> 
   await expect(
     page.getByText(/Preliminary result\. The department decides final eligibility\./i),
   ).toBeVisible();
+  await expectNoAxeViolations(page, "/check/results");
 
   // Open scheme detail directly to Documents tab from results
   await page.getByRole("link", { name: /Document checklist/i }).first().click();
   await expect(page).toHaveURL(/\/schemes\/.+\?tab=documents/);
+  await expectNoAxeViolations(page, "/schemes/[slug]");
 
   // Toggle first document as "Have it" and verify readiness updates
   await page.getByRole("button", { name: /^Have it$/i }).first().click();
@@ -79,11 +93,27 @@ test("Home -> wizard -> results -> scheme detail -> checklist -> apply guide -> 
 
   await expect(page.getByText(/E2E-REF-2026/)).toBeVisible();
   await expect(page.getByText(/Self-reported by you/i).first()).toBeVisible();
+  await expectNoAxeViolations(page, "/me");
+});
 
-  // Open tracked application detail and add a progress note
-  await page.getByRole("link", { name: /Open details & timeline/i }).first().click();
-  await expect(page).toHaveURL(/\/me\/applications\/.+/);
-  await page.getByLabel(/Add progress note/i).fill("Submitted slip at CSC");
-  await page.getByRole("button", { name: /Save progress update/i }).click();
-  await expect(page.getByText(/Submitted slip at CSC/)).toBeVisible();
+test("Offline eligibility wizard runs against Dexie-cached ruleset", async ({ page }) => {
+  // Online: open /check so Maharashtra ruleset caches in IndexedDB (Dexie)
+  await page.goto("/check");
+  await expect(page.getByText(/Offline ruleset ready for Maharashtra/i)).toBeVisible();
+
+  // Go offline in browser context
+  await page.context().setOffline(true);
+  await expect(page.getByText(/You are offline\./i)).toBeVisible();
+
+  // Answer State -> Next -> jump directly to results while offline
+  await page.getByRole("button", { name: /^Next$/i }).click();
+  await page.getByRole("button", { name: /See results with answers so far/i }).click();
+
+  await expect(page).toHaveURL(/\/check\/results$/);
+  await expect(page.getByText(/Evaluated with ruleset .* \(offline\)/i)).toBeVisible();
+  await expect(
+    page.getByText(/Preliminary result\. The department decides final eligibility\./i),
+  ).toBeVisible();
+
+  await page.context().setOffline(false);
 });

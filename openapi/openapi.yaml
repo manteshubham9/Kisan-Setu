@@ -881,17 +881,84 @@ components:
       properties:
         kind:
           type: string
-          enum: [SCHEME_ERROR, SUSPICIOUS_SITE, BROKEN_LINK, CALLBACK_REQUEST]
+          enum: [SCHEME_ERROR, SUSPICIOUS_SITE, BROKEN_LINK]
         schemeSlug:
           type: string
         suspiciousUrl:
           type: string
         description:
           type: string
+
+    CallbackRequestPayload:
+      type: object
+      required: [contactPhone, consentGiven, retentionNote]
+      properties:
         contactPhone:
+          type: string
+          pattern: "^[6-9][0-9]{9}$"
+        schemeSlug:
+          type: string
+        preferredLanguage:
+          type: string
+          enum: [en, hi, mr]
+        note:
           type: string
         consentGiven:
           type: boolean
+          enum: [true]
+        retentionNote:
+          type: string
+
+    CallbackRequestResponse:
+      type: object
+      required: [id, status, retentionNote, expiresAt, receivedAt]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [QUEUED]
+        retentionNote:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        receivedAt:
+          type: string
+          format: date-time
+
+    AttachmentUploadRequest:
+      type: object
+      required: [fileName, mimeType, sizeBytes]
+      properties:
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 180
+        mimeType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp, application/pdf]
+        sizeBytes:
+          type: integer
+          minimum: 1
+          maximum: 5242880
+
+    SignedUploadResponse:
+      type: object
+      required: [attachmentId, uploadUrl, expiresAt]
+      properties:
+        attachmentId:
+          type: string
+        uploadUrl:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
+        headers:
+          type: object
+          additionalProperties:
+            type: string
 
     ReportResponse:
       type: object
@@ -1463,7 +1530,7 @@ paths:
   /reports:
     post:
       tags: [Support]
-      summary: Report scheme error, suspicious site, or request helper callback
+      summary: Report scheme error, suspicious site, or broken link
       requestBody:
         required: true
         content:
@@ -1477,6 +1544,30 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ReportResponse"
+
+  /callback-requests:
+    post:
+      tags: [Support]
+      summary: Request a consent-recorded partner callback with explicit retention notice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CallbackRequestPayload"
+      responses:
+        "201":
+          description: Callback queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CallbackRequestResponse"
+        "400":
+          description: Consent or phone validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
 
   /auth/otp/request:
     post:
@@ -1779,6 +1870,33 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TrackedApplication"
+
+  /me/applications/{applicationId}/attachments:
+    post:
+      tags: [Account]
+      security: [{ bearerAuth: [] }]
+      summary: Request a short-lived signed upload URL for an application proof attachment
+      parameters:
+        - { name: applicationId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttachmentUploadRequest"
+      responses:
+        "201":
+          description: Signed upload target issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignedUploadResponse"
+        "400":
+          description: Unsupported file type or size
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
 
   /me/checklists/{schemeId}:
     get:

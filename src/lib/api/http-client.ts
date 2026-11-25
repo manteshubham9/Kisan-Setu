@@ -3,9 +3,12 @@ import {
   ApiClientError,
   type ApiClient,
   type ApplicationEventCreate,
+  type AttachmentUploadRequest,
   type AuthSessionResponse,
   type BenefitEstimateRequest,
   type BenefitEstimateResponse,
+  type CallbackRequestPayload,
+  type CallbackRequestResponse,
   type ChecklistStateValue,
   type ConsentRecord,
   type ContactHelpline,
@@ -33,6 +36,7 @@ import {
   type SchemePageResponse,
   type SchemesQueryParams,
   type SearchSuggestion,
+  type SignedUploadResponse,
   type StateCoverageDetail,
   type StateSummary,
   type TrackedApplication,
@@ -179,6 +183,12 @@ export const httpApiClient: ApiClient = {
       body: JSON.stringify(payload),
     });
   },
+  requestCallback(payload: CallbackRequestPayload) {
+    return requestJson<CallbackRequestResponse>("/callback-requests", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
   requestOtp(payload: OtpRequestPayload) {
     return requestJson<OtpRequestResponse>("/auth/otp/request", {
       method: "POST",
@@ -203,6 +213,10 @@ export const httpApiClient: ApiClient = {
   async logout() {
     await requestJson<void>("/auth/logout", { method: "POST" });
     setAuthToken(null);
+    if (typeof window !== "undefined") {
+      const { wipeHelperVault } = await import("../offline/helper-vault");
+      await wipeHelperVault();
+    }
   },
   getMe() {
     return requestJson<UserAccount>("/me");
@@ -216,6 +230,10 @@ export const httpApiClient: ApiClient = {
   async deleteMe() {
     await requestJson<void>("/me", { method: "DELETE" });
     setAuthToken(null);
+    if (typeof window !== "undefined") {
+      const { wipeHelperVault } = await import("../offline/helper-vault");
+      await wipeHelperVault();
+    }
   },
   getProfiles() {
     return requestJson<SavedProfile[]>("/me/profiles");
@@ -282,6 +300,15 @@ export const httpApiClient: ApiClient = {
   addApplicationEvent(applicationId: string, payload: ApplicationEventCreate) {
     return requestJson<TrackedApplication>(
       `/me/applications/${encodeURIComponent(applicationId)}/events`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  },
+  requestAttachmentUpload(applicationId: string, payload: AttachmentUploadRequest) {
+    return requestJson<SignedUploadResponse>(
+      `/me/applications/${encodeURIComponent(applicationId)}/attachments`,
       {
         method: "POST",
         body: JSON.stringify(payload),

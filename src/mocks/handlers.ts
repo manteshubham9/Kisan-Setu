@@ -2,7 +2,9 @@ import { http, HttpResponse } from "msw";
 import { mockStore } from "./mock-store";
 import type {
   ApplicationEventCreate,
+  AttachmentUploadRequest,
   BenefitEstimateRequest,
+  CallbackRequestPayload,
   ChecklistStateValue,
   CreateApplicationPayload,
   EligibilityEvaluateRequest,
@@ -136,6 +138,11 @@ export const handlers = [
     return handleJson(() => mockStore.submitReport(body), 201);
   }),
 
+  http.post("*/api/v1/callback-requests", async ({ request }) => {
+    const body = (await request.json()) as CallbackRequestPayload;
+    return handleJson(() => mockStore.requestCallback(body), 201);
+  }),
+
   http.post("*/api/v1/auth/otp/request", async ({ request }) => {
     const body = (await request.json()) as OtpRequestPayload;
     return handleJson(() => mockStore.requestOtp(body.phone));
@@ -218,6 +225,14 @@ export const handlers = [
     const body = (await request.json()) as ApplicationEventCreate;
     return handleJson(
       () => mockStore.addApplicationEvent(String(params.applicationId), body),
+      201,
+    );
+  }),
+
+  http.post("*/api/v1/me/applications/:applicationId/attachments", async ({ params, request }) => {
+    const body = (await request.json()) as AttachmentUploadRequest;
+    return handleJson(
+      () => mockStore.requestAttachmentUpload(String(params.applicationId), body),
       201,
     );
   }),
