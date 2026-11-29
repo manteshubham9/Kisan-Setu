@@ -3,6 +3,8 @@ import { getApiClient, type SchemeLevel, type SchemeStatus } from "@/lib/api";
 import { SchemesExplorer } from "@/components/schemes/SchemesExplorer";
 import { LoadingState } from "@/components/ui/RouteStates";
 
+export const revalidate = 3600;
+
 interface SchemesPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }

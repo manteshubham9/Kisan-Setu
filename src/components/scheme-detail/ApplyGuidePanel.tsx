@@ -68,8 +68,9 @@ export function ApplyGuidePanel({
 
       if (user) {
         const api = await getApiClient();
+        const profiles = await api.getProfiles().catch(() => []);
         const remote = await api.createApplication({
-          profileId: "prof-ramesh-sample",
+          profileId: profiles[0]?.id ?? "local-profile",
           schemeId: scheme.id,
           stage: "APPLIED",
           referenceNo: referenceNo.trim() || undefined,
@@ -80,7 +81,7 @@ export function ApplyGuidePanel({
       } else {
         upsertApplication(localApp);
       }
-      router.push("/me");
+      router.push(user ? "/me" : "/signin?next=%2Fme");
     } finally {
       setSaving(false);
     }

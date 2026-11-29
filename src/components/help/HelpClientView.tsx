@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PhoneCall } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { AppLocale } from "@/i18n/config";
+import { normalizeLocale } from "@/i18n/config";
 import { getApiClient, type ContactHelpline } from "@/lib/api";
 import { pickLocalized } from "@/lib/format";
 import { ExternalOfficialLink } from "../trust/ExternalOfficialLink";
@@ -13,7 +13,7 @@ import { TrustBadge } from "../trust/TrustBadge";
 import { Button } from "../ui/Button";
 
 export function HelpClientView({ contacts }: { contacts: ContactHelpline[] }) {
-  const locale = useLocale() as AppLocale;
+  const locale = normalizeLocale(useLocale());
   const t = useTranslations("help");
   const tc = useTranslations("common");
   const searchParams = useSearchParams();
@@ -128,7 +128,7 @@ export function HelpClientView({ contacts }: { contacts: ContactHelpline[] }) {
           </h2>
           {reportSubmitted ? (
             <p className="rounded bg-[var(--color-trust-verified-bg)] p-3 text-sm font-semibold text-[var(--color-trust-verified-text)]">
-              Report queued for steward verification.
+              Thank you — your report has been saved for checking.
             </p>
           ) : null}
 
@@ -182,13 +182,13 @@ export function HelpClientView({ contacts }: { contacts: ContactHelpline[] }) {
             {t("callbackTitle")}
           </h2>
           <p className="text-sm text-[var(--color-text-muted)]">
-            Routed via dedicated callback request to vetted CSC / FPO / KVK partners. Always free —
-            phone number is deleted within 14 days.
+            Free help by vetted CSC, FPO, or KVK partners. Your phone number is removed within
+            14 days.
           </p>
 
           {cbDone ? (
             <p className="rounded bg-[var(--color-trust-verified-bg)] p-3 text-sm font-semibold text-[var(--color-trust-verified-text)]">
-              Callback request recorded (UI stub).
+              Callback request recorded. A vetted partner will call you back free.
             </p>
           ) : null}
           {cbError ? (

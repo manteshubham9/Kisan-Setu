@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { AppLocale } from "@/i18n/config";
 import type { SchemeSummary } from "@/lib/api/types";
+import { getStateDisplayName } from "@/lib/data/indian-states";
 import { pickLocalized } from "@/lib/format";
 import { Chip } from "../ui/Chip";
 import { CalendarIcon } from "../ui/Icons";
@@ -20,7 +21,16 @@ export interface SchemeCardServerLabels {
   staleWarning: string;
   notVerifiedBanner: string;
   viewSources: string;
+  checkedDateText?: string;
 }
+
+const FRIENDLY_STATUS: Record<string, string> = {
+  OPEN: "Open for applications",
+  ONGOING: "Open all year",
+  UPCOMING: "Opening soon",
+  CLOSED: "Closed",
+  DISCONTINUED: "Ended",
+};
 
 export function SchemeCardServer({
   scheme,
@@ -38,6 +48,13 @@ export function SchemeCardServer({
     scheme.trust.verificationState === "UNDER_REVIEW" ||
     scheme.trust.verificationState === "WITHDRAWN";
 
+  const scopeLabel =
+    scheme.level === "CENTRAL" && !scheme.stateCode
+      ? "Central · All India"
+      : scheme.stateCode
+        ? getStateDisplayName(scheme.stateCode)
+        : "State scheme";
+
   return (
     <article className="flex flex-col justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-white)] p-5 shadow-[var(--shadow-card)]">
       <div className="space-y-3">
@@ -51,11 +68,10 @@ export function SchemeCardServer({
 
         <div className="flex flex-wrap items-center gap-2">
           <Chip variant={scheme.level === "CENTRAL" ? "primary" : "neutral"}>
-            {scheme.level}
-            {scheme.stateCode ? ` · ${scheme.stateCode}` : ""}
+            {scopeLabel}
           </Chip>
           <Chip variant={scheme.status === "OPEN" ? "accent" : "neutral"}>
-            {scheme.status}
+            {FRIENDLY_STATUS[scheme.status] ?? scheme.status}
           </Chip>
           {scheme.deadline ? (
             <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-warm)]">
@@ -90,6 +106,7 @@ export function SchemeCardServer({
             classLabel={labels.classLabel}
             stateLabel={labels.stateLabel}
             staleLabel={labels.staleLabel}
+            checkedMetaText={labels.checkedDateText}
           />
           <Link
             href={`/schemes/${scheme.slug}?tab=sources`}

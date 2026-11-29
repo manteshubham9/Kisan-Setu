@@ -1091,6 +1091,17 @@ export const FIXTURE_SCHEMES: FixtureSchemeBundle[] = [
           messageKey: "rule.bankAccountRequired",
           description: { en: "Active bank account", hi: "सक्रिय बैंक खाता", mr: "सक्रिय बँक खाते" },
         },
+        {
+          id: "dairy-shg",
+          field: "shgMember",
+          operator: "eq",
+          value: "YES",
+          severity: "SOFT",
+          recoverable: true,
+          messageKey: "rule.shgMemberPreferred",
+          whyItMattersKey: "Self-Help Group or FPO members receive priority support under group livestock schemes.",
+          description: { en: "Member of a Self-Help Group (SHG) or FPO", hi: "स्वयं सहायता समूह (SHG) या FPO की सदस्य", mr: "स्वयंसहायता गट (SHG) किंवा FPO सदस्य" },
+        },
       ],
       benefitFormula: {
         schemeSlug: "sample-women-shg-dairy",

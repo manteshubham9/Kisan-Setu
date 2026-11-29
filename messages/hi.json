@@ -2,20 +2,28 @@
   "_meta": {
     "status": "DRAFT - NEEDS REVIEW",
     "locale": "hi",
-    "note": "Unreviewed draft Hindi UI strings — pending content steward sign-off before production launch."
+    "nativeName": "हिन्दी",
+    "script": "Devanagari",
+    "note": "Unreviewed draft locale file — awaiting native-speaker review before removing Draft translation label."
   },
   "common": {
     "brandName": "किसानसेतु",
     "tagline": "सत्यापित सरकारी योजनाओं तक किसान का सेतु",
     "notGovtDisclaimer": "स्वतंत्र मार्गदर्शक साथी — यह सरकारी वेबसाइट नहीं है। आवेदन केवल आधिकारिक पोर्टल पर किए जाते हैं।",
-    "sampleModeBanner": "नमूना डेटा — वास्तविक योजनाएं नहीं। सत्यापित बैकएंड जोड़ने के लिए NEXT_PUBLIC_API_MODE=http सेट करें।",
+    "sampleModeBanner": "नमूना डेटा के साथ डेमो — दिखाई गई योजनाएं वास्तविक नहीं हैं।",
     "offlineBanner": "आप ऑफलाइन हैं। सहेजी गई योजनाएं और पात्रता जांच अभी भी उपलब्ध हैं।",
     "outdoorMode": "तेज़ धूप के लिए हाई-कॉन्ट्रास्ट मोड",
     "outdoorModeOn": "आउटडोर मोड चालू",
     "outdoorModeOff": "आउटडोर मोड बंद",
+    "outdoorSuggestTitle": "In bright sunlight?",
+    "outdoorSuggestCta": "Turn on outdoor view",
     "languageLabel": "भाषा",
-    "draftBadge": "DRAFT - NEEDS REVIEW",
+    "changeLanguage": "Choose language",
+    "draftBadge": "Draft translation",
     "draftTranslation": "Draft translation",
+    "languageChooserTitle": "Choose your language",
+    "languageChooserSubtitle": "Pick a language you prefer. Languages marked Draft translation are awaiting native-speaker review.",
+    "languageChooserContinue": "Continue in English",
     "loading": "जानकारी लोड हो रही है...",
     "errorTitle": "कुछ गलत हो गया",
     "errorRetry": "पुनः प्रयास करें",
@@ -38,6 +46,13 @@
     "voiceUnsupported": "इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है",
     "installApp": "किसानसेतु ऐप इंस्टॉल करें",
     "helplineShort": "हेल्पलाइन",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "profileMenuLabel": "My profile menu",
+    "mustHave": "Must have",
+    "helpsIfYouHave": "Helps if you have",
+    "updatedSinceVisit": "Updated since you last visited",
+    "lastCheckedLabel": "Last checked",
     "preliminaryDisclaimer": "प्रारंभिक जांच। अंतिम पात्रता संबंधित विभाग द्वारा तय की जाती है।",
     "estimateNotice": "अनुमान — कोई गारंटी नहीं। वास्तविक लाभ विभागीय जांच पर निर्भर करता है।",
     "selfReportedLabel": "आपके द्वारा दर्ज",
@@ -55,7 +70,8 @@
     "trust": "सत्यापन प्रक्रिया",
     "coverage": "कवरेज",
     "myAccount": "मेरा खाता",
-    "helperMode": "हेल्पर मोड"
+    "helperMode": "हेल्पर मोड",
+    "assistant": "Ask Sahayak"
   },
   "trust": {
     "classes": {
@@ -135,12 +151,15 @@
     "loadMore": "और योजनाएं लोड करें",
     "deadlineLabelShort": "अंतिम तिथि: {date}",
     "ongoingLabel": "निरंतर चालू",
+    "centralLabel": "Central · All India",
+    "stateLabel": "State scheme",
     "viewDetail": "विवरण व जांच"
   },
   "schemeDetail": {
     "summary30s": "30 सेकंड का सरल सारांश",
     "playAudio": "सारांश सुनें",
     "pauseAudio": "ऑडियो रोकें",
+    "noAudioNote": "Voice recording is not available for this scheme yet.",
     "checkQualifyCta": "पात्रता जांचें",
     "applyGuideCta": "आधिकारिक आवेदन विधि",
     "reportError": "त्रुटि की रिपोर्ट करें",
@@ -184,26 +203,74 @@
   "wizard": {
     "title": "प्रारंभिक पात्रता जांच",
     "stepProgress": "चरण {current} / {total}",
+    "optionalBadge": "Optional",
+    "coreDoneNote": "5 core questions complete",
     "offlineReady": "{state} के लिए ऑफलाइन नियम तैयार — बिना इंटरनेट काम करता है",
     "saveProgressNote": "जब तक आप लॉगिन नहीं करते, उत्तर केवल आपके फोन पर रहते हैं।",
+    "continuePromptTitle": "Continue where you left off?",
+    "continuePromptBody": "You have saved answers on this device from an earlier check.",
+    "continueSavedCta": "Continue where you left off",
+    "startFreshCta": "Start fresh",
+    "improveCheckpointTitle": "Ready to see your matches — or refine with 6 optional questions",
+    "improveCheckpointBody": "Your 5 core answers are enough to check main schemes. Optional questions help catch women, SHG, senior citizen, district, or income support.",
+    "improveResultsCta": "Improve my results",
     "seeResultsNow": "अब तक के उत्तरों से परिणाम देखें",
+    "landUnitLabel": "Choose your land unit",
+    "landUnitHelper": "Enter land size or tap a range below",
+    "under18Note": "Most adult schemes apply from age 18+. Youth, student, or family-head options may still apply — for privacy, your under-18 choice is not stored.",
     "steps": {
-      "stateCode": { "question": "आप किस राज्य या केंद्र शासित प्रदेश में खेती करते हैं?", "hint": "सही योजनाएं चुनने के लिए।" },
-      "districtCode": { "question": "आपका जिला कौन सा है?", "hint": "वैकल्पिक — न मिलने पर छोड़ सकते हैं।" },
-      "farmerType": { "question": "आपकी मुख्य कृषि गतिविधि क्या है?", "hint": "सबसे उपयुक्त विकल्प चुनें।" },
-      "tenure": { "question": "भूमि स्वामित्व स्थिति क्या है?", "hint": "मालिक, संयुक्त परिवार और बटाईदार के लिए नियम अलग होते हैं।" },
-      "landRange": { "question": "आप कितनी कृषि भूमि पर खेती करते हैं?", "hint": "अनुमानित सीमा चुनें।" },
-      "crops": { "question": "आप कौन सी फसलें या संबद्ध कार्य करते हैं?", "hint": "एक से अधिक चुनें।" },
-      "socialCategory": { "question": "सामाजिक वर्ग (वैकल्पिक)", "hint": "क्यों पूछते हैं: कुछ योजनाओं में SC/ST/OBC के लिए अतिरिक्त सब्सिडी होती है। छोड़ सकते हैं।" },
-      "gender": { "question": "लिंग (वैकल्पिक)", "hint": "क्यों पूछते हैं: महिला किसानों व SHG सदस्यों के लिए विशेष प्रावधान होते हैं। छोड़ सकते हैं।" },
-      "ageBand": { "question": "आयु वर्ग (वैकल्पिक)", "hint": "पेंशन व युवा योजनाओं के लिए।" },
-      "hasBankAccount": { "question": "क्या आपका सक्रिय बैंक खाता (आधार से जुड़ा) है?", "hint": "केवल हां/नहीं — हम कभी आधार या बैंक खाता नंबर नहीं मांगते।" },
-      "incomeBand": { "question": "वार्षिक पारिवारिक आय सीमा (वैकल्पिक)", "hint": "क्यों पूछते हैं: कुछ योजनाएं आय सीमा देखती हैं। छोड़ सकते हैं।" }
+      "stateCode": {
+        "question": "आप किस राज्य या केंद्र शासित प्रदेश में खेती करते हैं?",
+        "hint": "सही योजनाएं चुनने के लिए।"
+      },
+      "tenure": {
+        "question": "भूमि स्वामित्व स्थिति क्या है?",
+        "hint": "मालिक, संयुक्त परिवार और बटाईदार के लिए नियम अलग होते हैं।"
+      },
+      "landRange": {
+        "question": "आप कितनी कृषि भूमि पर खेती करते हैं?",
+        "hint": "अनुमानित सीमा चुनें।"
+      },
+      "farmerType": {
+        "question": "आपकी मुख्य कृषि गतिविधि क्या है?",
+        "hint": "सबसे उपयुक्त विकल्प चुनें।"
+      },
+      "hasBankAccount": {
+        "question": "क्या आपका सक्रिय बैंक खाता (आधार से जुड़ा) है?",
+        "hint": "केवल हां/नहीं — हम कभी आधार या बैंक खाता नंबर नहीं मांगते।"
+      },
+      "districtCode": {
+        "question": "आपका जिला कौन सा है?",
+        "hint": "वैकल्पिक — जिले की सूची अभी अधूरी है। जिला न दिखे तो आगे बढ़ें।"
+      },
+      "socialCategory": {
+        "question": "सामाजिक वर्ग (वैकल्पिक)",
+        "hint": "क्यों पूछते हैं: कुछ योजनाओं में SC/ST/OBC के लिए अतिरिक्त सब्सिडी होती है। छोड़ सकते हैं।"
+      },
+      "gender": {
+        "question": "लिंग (वैकल्पिक)",
+        "hint": "क्यों पूछते हैं: महिला किसानों व SHG सदस्यों के लिए विशेष प्रावधान होते हैं। छोड़ सकते हैं।"
+      },
+      "shgMember": {
+        "question": "Are you a member of a Self-Help Group (SHG) or FPO? (optional)",
+        "hint": "Why we ask: women SHG circles and FPO members unlock group livestock, equipment, and credit support."
+      },
+      "ageBand": {
+        "question": "आयु वर्ग (वैकल्पिक)",
+        "hint": "पेंशन व युवा योजनाओं के लिए।"
+      },
+      "incomeBand": {
+        "question": "वार्षिक पारिवारिक आय सीमा (वैकल्पिक)",
+        "hint": "क्यों पूछते हैं: कुछ योजनाएं आय सीमा देखती हैं। छोड़ सकते हैं।"
+      }
     }
   },
   "results": {
     "title": "प्रारंभिक पात्रता परिणाम",
-    "rulesetMeta": "नियम संस्करण {version} से जांच",
+    "rulesetMeta": "जांच तिथि: {date}",
+    "verifiedMatchesLabel": "Checked scheme matches",
+    "staleMatchesLabel": "Needs re-check",
+    "staleSummaryNote": "Schemes marked Needs re-check have older review dates and are counted separately.",
     "editAnswers": "उत्तर बदलें",
     "groups": {
       "LIKELY": "संभावित उपयुक्त योजनाएं",
@@ -237,11 +304,17 @@
   "auth": {
     "title": "सभी डिवाइस पर सहेजने के लिए साइन इन करें",
     "subtitle": "वैकल्पिक — बिना लॉगिन खोज व पात्रता जांच हमेशा काम करती है।",
+    "signInPageTitle": "Sign in to KisanSetu",
     "phoneLabel": "10 अंकों का मोबाइल नंबर",
     "requestOtp": "ओटीपी भेजें",
+    "resendIn": "Resend code in {seconds}s",
+    "resendNow": "Resend code",
     "otpLabel": "6 अंकों का ओटीपी",
     "verifyOtp": "सत्यापित करें",
     "logout": "साइन आउट",
+    "rateLimitNotice": "Too many requests. Please wait before asking for another code.",
+    "sessionExpired": "Your session ended. Please sign in again to continue.",
+    "migratedNotice": "Saved items from this device were added to your account.",
     "noSensitiveNote": "हम केवल किसानसेतु लॉगिन के लिए मोबाइल नंबर पूछते हैं — कभी आधार या सरकारी ओटीपी नहीं।"
   },
   "me": {
@@ -282,6 +355,22 @@
     "callbackTitle": "निःशुल्क कॉलबैक अनुरोध",
     "grievanceTitle": "शिकायत मार्गदर्शन",
     "reportFormTitle": "त्रुटि या संदिग्ध साइट की रिपोर्ट"
+  },
+  "assistant": {
+    "floatingCta": "Ask Sahayak",
+    "title": "Sahayak — Plain Scheme Guide",
+    "subtitle": "Ask about schemes, documents, or next steps in simple words.",
+    "aiDisclaimer": "AI can make mistakes. Final decisions rest with the concerned government department.",
+    "sampleNotice": "Demo sample answer — not connected to live scheme service.",
+    "verifiedBasis": "From verified sources",
+    "generalBasis": "General guidance, not from a scheme record",
+    "askPlaceholder": "Ask about drip irrigation, income support, tenant schemes, or documents...",
+    "sendBtn": "Ask Sahayak",
+    "voicePrompt": "Speak question",
+    "helpfulBtn": "Helpful",
+    "wrongBtn": "Wrong / unclear",
+    "feedbackThanks": "Feedback sent for steward review.",
+    "humanHelpCta": "Talk to official helplines"
   },
   "trustPage": {
     "title": "किसानसेतु जानकारी कैसे सत्यापित करता है",

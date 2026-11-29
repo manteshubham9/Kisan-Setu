@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, HelpCircle, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { AppLocale } from "@/i18n/config";
+import { normalizeLocale } from "@/i18n/config";
 import {
   getApiClient,
   type EligibilityEvaluateResponse,
   type EligibilityOutcome,
   type EligibilityResultItem,
 } from "@/lib/api";
-import { formatInr, pickLocalized } from "@/lib/format";
+import { formatInr, formatPlainDate, pickLocalized } from "@/lib/format";
 import { getCachedRuleset } from "@/lib/offline/db";
 import { evaluateEligibilityBatch } from "@/lib/rule-engine";
 import { useAppStore } from "@/lib/store/app-store";
@@ -29,6 +29,28 @@ const OUTCOME_GROUPS: EligibilityOutcome[] = [
   "CANNOT_TELL",
   "NOT_ELIGIBLE",
 ];
+
+const FIELD_LABELS: Record<string, string> = {
+  stateCode: "State or UT",
+  districtCode: "District",
+  farmerType: "Main farming work",
+  tenure: "Land relationship",
+  landRange: "Land size",
+  crops: "Crops or livestock",
+  activities: "Farming activities",
+  socialCategory: "Social category",
+  gender: "Gender",
+  shgMember: "SHG / FPO membership",
+  ageBand: "Age group",
+  hasBankAccount: "Aadhaar-linked bank account",
+  incomeBand: "Yearly income band",
+};
+
+const REASON_STATUS_LABELS: Record<string, string> = {
+  PASSED: "Matches",
+  FAILED: "Does not match",
+  UNKNOWN: "Needs details",
+};
 
 function buildLocalTrackedApp(res: EligibilityResultItem) {
   const now = new Date().toISOString();
@@ -65,8 +87,9 @@ export default function EligibilityResultsView({
 }: {
   onEditAnswers?: () => void;
 }) {
-  const locale = useLocale() as AppLocale;
+  const locale = normalizeLocale(useLocale());
   const t = useTranslations("results");
+  const tt = useTranslations("trust");
   const tc = useTranslations("common");
 
   const wizardProfile = useAppStore((s) => s.wizardProfile);
@@ -219,7 +242,7 @@ export default function EligibilityResultsView({
           {item.estimatedBenefit ? (
             <div className="rounded-[var(--radius-input)] border border-[var(--color-trust-estimate-border)] bg-[var(--color-trust-estimate-bg)] px-3 py-2 text-right text-sm">
               <span className="block text-xs font-bold text-[var(--color-trust-estimate-text)]">
-                Estimate · not a guarantee
+                {tt("classes.ESTIMATE")}
               </span>
               <span className="text-base font-bold text-[var(--color-text-ink)]">
                 {item.estimatedBenefit.min === item.estimatedBenefit.max
@@ -234,7 +257,7 @@ export default function EligibilityResultsView({
           <p className="text-sm font-bold text-[var(--color-text-ink)]">{t("reasonsHeading")}</p>
           <ul className="space-y-1.5 text-sm">
             {item.reasons.map((r) => (
-              <li key={r.ruleId} className="flex items-start gap-2">
+              <li key={r.ruleId} className="flex flex-wrap items-start gap-2">
                 {r.status === "PASSED" ? (
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-trust-verified-text)]" aria-hidden="true" />
                 ) : r.status === "FAILED" ? (
@@ -242,10 +265,13 @@ export default function EligibilityResultsView({
                 ) : (
                   <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-trust-preliminary-text)]" aria-hidden="true" />
                 )}
-                <span>
-                  <strong>{r.status}:</strong>{" "}
+                <span className="flex-1">
+                  <strong>{REASON_STATUS_LABELS[r.status] ?? r.status}:</strong>{" "}
                   {String(r.params?.description ?? r.messageKey)}
                 </span>
+                <Chip variant={r.severity === "HARD" ? "primary" : "neutral"}>
+                  {r.severity === "HARD" ? tc("mustHave") : tc("helpsIfYouHave")}
+                </Chip>
               </li>
             ))}
           </ul>
@@ -257,7 +283,7 @@ export default function EligibilityResultsView({
             <ul className="mt-1 list-disc pl-5 text-[var(--color-text-muted)]">
               {item.missing.map((m) => (
                 <li key={m.field}>
-                  <strong>{m.field}:</strong> {m.whyItMatters}
+                  <strong>{FIELD_LABELS[m.field] ?? m.field}:</strong> {m.whyItMatters}
                 </li>
               ))}
             </ul>
@@ -301,6 +327,10 @@ export default function EligibilityResultsView({
   };
 
   const evalData: EligibilityEvaluateResponse = lastEvaluation;
+  const verifiedMatchesCount = evalData.results.filter(
+    (r) => !r.isStale && (r.outcome === "LIKELY" || r.outcome === "ALMOST" || r.outcome === "MAYBE"),
+  ).length;
+  const staleCount = evalData.results.filter((r) => r.isStale).length;
 
   return (
     <div className="space-y-6">
@@ -316,7 +346,9 @@ export default function EligibilityResultsView({
         <div>
           <h1 className="text-3xl font-bold text-[var(--color-text-ink)]">{t("title")}</h1>
           <p className="text-sm text-[var(--color-text-muted)]">
-            {t("rulesetMeta", { version: evalData.rulesetVersion })}
+            {t("rulesetMeta", {
+              date: formatPlainDate(evalData.evaluatedAt ?? new Date().toISOString(), locale),
+            })}
           </p>
         </div>
         {onEditAnswers ? (
@@ -331,6 +363,24 @@ export default function EligibilityResultsView({
             {t("editAnswers")}
           </Link>
         )}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-white)] p-4">
+          <p className="text-xs font-semibold text-[var(--color-text-muted)]">
+            {t("verifiedMatchesLabel")}
+          </p>
+          <p className="mt-1 text-2xl font-bold text-[var(--color-primary)]">
+            {verifiedMatchesCount}
+          </p>
+        </div>
+        <div className="rounded-[var(--radius-input)] border border-[var(--color-stale-border)] bg-[var(--color-stale-bg)] p-4">
+          <p className="text-xs font-semibold text-[var(--color-stale-text)]">
+            {t("staleMatchesLabel")}
+          </p>
+          <p className="mt-1 text-2xl font-bold text-[var(--color-stale-text)]">{staleCount}</p>
+          <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t("staleSummaryNote")}</p>
+        </div>
       </div>
 
       {trackedNotice ? (

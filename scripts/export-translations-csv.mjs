@@ -1,5 +1,11 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+
+const ALL_LOCALES = [
+  "en", "hi", "mr",
+  "as", "bn", "brx", "doi", "gu", "kn", "ks", "kok", "mai", "ml", "mni",
+  "ne", "or", "pa", "sa", "sat", "sd", "ta", "te", "ur",
+];
 
 function flattenMessages(obj, prefix = "", out = new Map()) {
   for (const [k, v] of Object.entries(obj)) {
@@ -22,19 +28,28 @@ function escapeCsvCell(value) {
   return str;
 }
 
-const en = flattenMessages(JSON.parse(readFileSync(join("messages", "en.json"), "utf8")));
-const hi = flattenMessages(JSON.parse(readFileSync(join("messages", "hi.json"), "utf8")));
-const mr = flattenMessages(JSON.parse(readFileSync(join("messages", "mr.json"), "utf8")));
+const maps = {};
+const keySet = new Set();
 
-const allKeys = Array.from(new Set([...en.keys(), ...hi.keys(), ...mr.keys()]));
-const rows = [["key", "en", "hi", "mr", "reviewer", "status"].join(",")];
+for (const code of ALL_LOCALES) {
+  const filePath = join("messages", `${code}.json`);
+  if (!existsSync(filePath)) {
+    maps[code] = new Map();
+    continue;
+  }
+  const flat = flattenMessages(JSON.parse(readFileSync(filePath, "utf8")));
+  maps[code] = flat;
+  for (const k of flat.keys()) keySet.add(k);
+}
+
+const allKeys = Array.from(keySet);
+const header = ["key", ...ALL_LOCALES, "reviewer", "status"];
+const rows = [header.join(",")];
 
 for (const key of allKeys) {
   const row = [
     key,
-    en.get(key) ?? "",
-    hi.get(key) ?? "",
-    mr.get(key) ?? "",
+    ...ALL_LOCALES.map((code) => maps[code].get(key) ?? ""),
     "",
     "DRAFT - NEEDS REVIEW",
   ].map(escapeCsvCell);
@@ -44,4 +59,4 @@ for (const key of allKeys) {
 const outPath = join("docs", "translations-review.csv");
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, rows.join("\n") + "\n", "utf8");
-console.log(`Exported ${allKeys.length} translation keys to ${outPath}`);
+console.log(`Exported ${allKeys.length} keys across ${ALL_LOCALES.length} locales to ${outPath}`);

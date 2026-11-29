@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { SlidersHorizontal } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
+import { SlidersHorizontal, RefreshCw } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { normalizeLocale } from "@/i18n/config";
+import { getStateDisplayName, INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
 import {
   getApiClient,
   type SchemeLevel,
@@ -33,16 +34,23 @@ export function SchemesExplorer({
 }: SchemesExplorerProps) {
   const t = useTranslations("schemes");
   const tc = useTranslations("common");
+  const locale = normalizeLocale(useLocale());
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const [items, setItems] = useState<SchemeSummary[]>(initialData.items);
   const [nextCursor, setNextCursor] = useState<string | null>(initialData.nextCursor ?? null);
-  const totalMatched = initialData.totalMatched;
-  const unverifiedInScope = initialData.unverifiedInScope;
+  const [totalMatched, setTotalMatched] = useState(initialData.totalMatched);
+  const [unverifiedInScope, setUnverifiedInScope] = useState(initialData.unverifiedInScope);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
+  const lastFetchedAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    lastFetchedAtRef.current = Date.now();
+  }, []);
 
   const [stateFilter, setStateFilter] = useState(initialParams.state ?? "ALL");
   const [levelFilter, setLevelFilter] = useState<string>(initialParams.level ?? "");
@@ -112,12 +120,54 @@ export function SchemesExplorer({
       });
       setItems((prev) => [...prev, ...res.items]);
       setNextCursor(res.nextCursor ?? null);
+      setTotalMatched(res.totalMatched);
+      setUnverifiedInScope(res.unverifiedInScope);
+      lastFetchedAtRef.current = Date.now();
     } catch (err) {
       setError(err instanceof Error ? err.message : tc("errorTitle"));
     } finally {
       setLoading(false);
     }
   };
+
+  const refreshLatest = async () => {
+    if (refreshing || loading) return;
+    setRefreshing(true);
+    try {
+      const api = await getApiClient();
+      const res = await api.getSchemes({
+        q: searchParams.get("q") ?? undefined,
+        state: stateFilter !== "ALL" ? stateFilter : undefined,
+        level: (levelFilter as SchemeLevel) || undefined,
+        sector: sectorFilter || undefined,
+        benefitType: benefitFilter || undefined,
+        farmerType: farmerFilter || undefined,
+        status: (statusFilter as SchemeStatus) || undefined,
+        includeUnverified,
+        limit: 12,
+      });
+      setItems(res.items);
+      setNextCursor(res.nextCursor ?? null);
+      setTotalMatched(res.totalMatched);
+      setUnverifiedInScope(res.unverifiedInScope);
+      lastFetchedAtRef.current = Date.now();
+    } catch {
+      // Keep cached server snapshot if offline
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    const onFocus = () => {
+      if (Date.now() - lastFetchedAtRef.current > 5 * 60 * 1000) {
+        void refreshLatest();
+      }
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stateFilter, levelFilter, sectorFilter, benefitFilter, farmerFilter, statusFilter, includeUnverified]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -149,6 +199,7 @@ export function SchemesExplorer({
           <VoiceSearchBar
             initialQuery={queryText}
             stateCode={stateFilter !== "ALL" ? stateFilter : undefined}
+            locale={locale}
           />
         </div>
         <Button variant="secondary" onClick={() => setFilterOpen(true)}>
@@ -158,9 +209,23 @@ export function SchemesExplorer({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-white)] px-4 py-3 text-sm">
-        <p className="font-semibold text-[var(--color-text-ink)]">
-          {t("resultsCount", { count: totalMatched })}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-semibold text-[var(--color-text-ink)]">
+            {t("resultsCount", { count: totalMatched })}
+            {stateFilter && stateFilter !== "ALL"
+              ? ` · ${getStateDisplayName(stateFilter)}`
+              : ""}
+          </p>
+          <button
+            type="button"
+            onClick={() => void refreshLatest()}
+            disabled={refreshing}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-chip)] border border-[var(--color-border)] bg-[var(--color-surface-sand)] px-3 py-1 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-surface-subtle)]"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" />
+            <span>{refreshing ? tc("loading") : tc("errorRetry")}</span>
+          </button>
+        </div>
         {unverifiedInScope > 0 ? (
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-[var(--color-text-muted)]">
@@ -188,7 +253,13 @@ export function SchemesExplorer({
       {items.length === 0 ? (
         <div className="space-y-6">
           <EmptyState
-            title={t("honestEmptyTitle", { query: queryText || stateFilter })}
+            title={t("honestEmptyTitle", {
+              query:
+                queryText ||
+                (stateFilter && stateFilter !== "ALL"
+                  ? getStateDisplayName(stateFilter)
+                  : tc("allStatesOption")),
+            })}
             body={t("honestEmptyBody")}
             action={
               <div className="flex flex-wrap justify-center gap-3">
@@ -199,7 +270,7 @@ export function SchemesExplorer({
                   href="/coverage"
                   className="inline-flex min-h-12 items-center rounded-[var(--radius-input)] border-2 border-[var(--color-primary)] px-4 py-2 font-semibold text-[var(--color-text-ink)]"
                 >
-                  Coverage dashboard
+                  State coverage
                 </Link>
               </div>
             }
@@ -265,9 +336,9 @@ export function SchemesExplorer({
                 className="min-h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-white)] px-3"
               >
                 <option value="">All levels</option>
-                <option value="CENTRAL">CENTRAL</option>
-                <option value="STATE">STATE</option>
-                <option value="DISTRICT">DISTRICT</option>
+                <option value="CENTRAL">All India / Central</option>
+                <option value="STATE">State scheme</option>
+                <option value="DISTRICT">District scheme</option>
               </select>
             </label>
 
@@ -325,10 +396,10 @@ export function SchemesExplorer({
                 className="min-h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-white)] px-3"
               >
                 <option value="">All statuses</option>
-                <option value="OPEN">OPEN</option>
-                <option value="ONGOING">ONGOING</option>
-                <option value="UPCOMING">UPCOMING</option>
-                <option value="CLOSED">CLOSED</option>
+                <option value="OPEN">Open now</option>
+                <option value="ONGOING">Open all year</option>
+                <option value="UPCOMING">Opening soon</option>
+                <option value="CLOSED">Closed</option>
               </select>
             </label>
           </div>

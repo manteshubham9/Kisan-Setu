@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { AppLocale } from "@/i18n/config";
+import { getSpeechRecognitionLang, normalizeLocale, type AppLocale } from "@/i18n/config";
 import { getApiClient, type SearchSuggestion } from "@/lib/api";
 import { pickLocalized } from "@/lib/format";
 import { Button } from "../ui/Button";
@@ -84,7 +84,7 @@ export function VoiceSearchBar({
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) return;
     const recognition = new Ctor();
-    recognition.lang = locale === "hi" ? "hi-IN" : locale === "mr" ? "mr-IN" : "en-IN";
+    recognition.lang = getSpeechRecognitionLang(normalizeLocale(locale));
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     setListening(true);
@@ -152,7 +152,13 @@ export function VoiceSearchBar({
                 className="flex min-h-12 items-center justify-between px-4 py-2 text-base font-medium text-[var(--color-text-ink)] hover:bg-[var(--color-surface-subtle)]"
               >
                 <span>{pickLocalized(sug.title, locale).value}</span>
-                <span className="text-xs font-semibold text-[var(--color-primary)]">{sug.level}</span>
+                <span className="text-xs font-semibold text-[var(--color-primary)]">
+                  {sug.level === "CENTRAL"
+                    ? "All India"
+                    : sug.level === "DISTRICT"
+                      ? "District"
+                      : "State"}
+                </span>
               </Link>
             </li>
           ))}

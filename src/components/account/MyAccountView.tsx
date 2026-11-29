@@ -5,24 +5,30 @@ import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Download, Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { AppLocale } from "@/i18n/config";
+import { normalizeLocale } from "@/i18n/config";
 import { getApiClient } from "@/lib/api";
-import { INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
-import { pickLocalized } from "@/lib/format";
+import { performFullSignOut } from "@/lib/auth/session-actions";
+import { getStateDisplayName, INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
+import { formatPlainDate, pickLocalized } from "@/lib/format";
 import { useAppStore } from "@/lib/store/app-store";
 import { TrustBadge } from "../trust/TrustBadge";
 import { Button } from "../ui/Button";
 import { Chip } from "../ui/Chip";
 import { AuthOtpPanel } from "./AuthOtpPanel";
 
+const CONSENT_LABELS: Record<"PROFILE_SYNC" | "REMINDERS_SMS" | "HELPER_ASSISTANCE", string> = {
+  PROFILE_SYNC: "Sync my saved schemes & applications across devices",
+  REMINDERS_SMS: "Receive deadline reminders by SMS",
+  HELPER_ASSISTANCE: "Allow CSC / Krishi Mitra helper access on this device",
+};
+
 export function MyAccountView() {
-  const locale = useLocale() as AppLocale;
+  const locale = normalizeLocale(useLocale());
   const t = useTranslations("me");
   const tc = useTranslations("common");
   const queryClient = useQueryClient();
 
   const user = useAppStore((s) => s.user);
-  const setUser = useAppStore((s) => s.setUser);
   const guestSaved = useAppStore((s) => s.savedSchemes);
   const toggleSaveScheme = useAppStore((s) => s.toggleSaveScheme);
   const guestApps = useAppStore((s) => s.applications);
@@ -120,9 +126,9 @@ export function MyAccountView() {
     if (!user) return;
     const api = await getApiClient();
     await api.deleteMe();
-    setUser(null);
+    await performFullSignOut();
     queryClient.removeQueries({ queryKey: ["account-bundle"] });
-    setStatusMessage("Account and server-stored data erased.");
+    setStatusMessage("Account and saved data erased.");
   };
 
   return (
@@ -238,7 +244,7 @@ export function MyAccountView() {
                   className="flex flex-wrap items-center justify-between gap-2 rounded bg-[var(--color-surface-sand)] p-3 text-sm"
                 >
                   <span className="font-bold">
-                    {p.label} · {p.stateCode}
+                    {p.label} · {getStateDisplayName(p.stateCode)}
                   </span>
                   <button
                     type="button"
@@ -257,14 +263,22 @@ export function MyAccountView() {
             </ul>
 
             <form onSubmit={handleAddProfile} className="flex flex-wrap gap-2">
+              <label htmlFor="new-profile-label" className="sr-only">
+                Family member name
+              </label>
               <input
+                id="new-profile-label"
                 type="text"
                 value={newProfileLabel}
                 onChange={(e) => setNewProfileLabel(e.target.value)}
                 placeholder="Family member name (e.g. Sunita)"
                 className="min-h-12 flex-1 rounded-[var(--radius-input)] border border-[var(--color-border)] px-3"
               />
+              <label htmlFor="new-profile-state" className="sr-only">
+                State or Union Territory
+              </label>
               <select
+                id="new-profile-state"
                 value={newProfileState}
                 onChange={(e) => setNewProfileState(e.target.value)}
                 className="min-h-12 rounded-[var(--radius-input)] border border-[var(--color-border)] px-3"
@@ -296,7 +310,7 @@ export function MyAccountView() {
                   className="flex flex-wrap items-center justify-between gap-2 rounded bg-[var(--color-surface-sand)] p-3 text-sm"
                 >
                   <span>
-                    <strong>{rem.title}</strong> · {rem.dueAt} ({rem.channel})
+                    <strong>{rem.title}</strong> · {formatPlainDate(rem.dueAt, locale)}
                   </span>
                   <Button
                     variant="ghost"
@@ -312,14 +326,22 @@ export function MyAccountView() {
               ))}
             </ul>
             <form onSubmit={handleAddReminder} className="flex flex-wrap gap-2">
+              <label htmlFor="new-reminder-title" className="sr-only">
+                Reminder note
+              </label>
               <input
+                id="new-reminder-title"
                 type="text"
                 value={newReminderTitle}
                 onChange={(e) => setNewReminderTitle(e.target.value)}
                 placeholder="Reminder note (e.g. Check portal status)"
                 className="min-h-12 flex-1 rounded-[var(--radius-input)] border border-[var(--color-border)] px-3"
               />
+              <label htmlFor="new-reminder-date" className="sr-only">
+                Reminder date
+              </label>
               <input
+                id="new-reminder-date"
                 type="date"
                 value={newReminderDate}
                 onChange={(e) => setNewReminderDate(e.target.value)}
@@ -340,9 +362,7 @@ export function MyAccountView() {
                 key={c.purpose}
                 className="flex min-h-12 items-center justify-between gap-3 rounded bg-[var(--color-surface-sand)] px-4 py-2 text-sm font-medium"
               >
-                <span>
-                  {c.purpose} ({c.textVersion})
-                </span>
+                <span>{CONSENT_LABELS[c.purpose] ?? c.purpose}</span>
                 <input
                   type="checkbox"
                   checked={c.granted}

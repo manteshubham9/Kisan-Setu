@@ -1,3 +1,4 @@
+import { AuthGuard } from "@/components/account/AuthGuard";
 import { ApplicationDetailView } from "@/components/account/ApplicationDetailView";
 
 export default async function ApplicationDetailPage({
@@ -6,5 +7,9 @@ export default async function ApplicationDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <ApplicationDetailView applicationId={id} />;
+  return (
+    <AuthGuard>
+      <ApplicationDetailView applicationId={id} />
+    </AuthGuard>
+  );
 }

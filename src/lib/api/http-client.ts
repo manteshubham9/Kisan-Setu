@@ -3,6 +3,8 @@ import {
   ApiClientError,
   type ApiClient,
   type ApplicationEventCreate,
+  type AssistantQueryRequest,
+  type AssistantQueryResponse,
   type AttachmentConfirmRequest,
   type AttachmentConfirmResponse,
   type AttachmentUploadRequest,
@@ -40,6 +42,7 @@ import {
   type SearchSuggestion,
   type SignedUploadResponse,
   type StateCoverageDetail,
+  type StateDistrictsResponse,
   type StateSummary,
   type TrackedApplication,
   type UserAccount,
@@ -85,11 +88,19 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   const url = `${getBaseUrl()}${path}`;
-  const response = await fetch(url, {
+  const isServerGet =
+    typeof window === "undefined" && (!init?.method || init.method.toUpperCase() === "GET");
+  const fetchOptions: RequestInit = {
     ...init,
     headers,
     credentials: getPublicApiMode() === "http" ? "include" : "same-origin",
-  });
+  };
+  if (isServerGet && getPublicApiMode() === "http") {
+    (fetchOptions as RequestInit & { next?: { revalidate?: number } }).next = {
+      revalidate: 3600,
+    };
+  }
+  const response = await fetch(url, fetchOptions);
 
   if (response.status === 204) {
     return undefined as T;
@@ -171,6 +182,9 @@ export const httpApiClient: ApiClient = {
   getStateCoverage(code: string) {
     return requestJson<StateCoverageDetail>(`/states/${encodeURIComponent(code)}/coverage`);
   },
+  getStateDistricts(code: string) {
+    return requestJson<StateDistrictsResponse>(`/states/${encodeURIComponent(code)}/districts`);
+  },
   getOffices(state?: string, district?: string) {
     const qs = buildQueryString({ state, district });
     return requestJson<OfficeItem[]>(`/offices${qs}`);
@@ -178,6 +192,12 @@ export const httpApiClient: ApiClient = {
   getContacts(state?: string) {
     const qs = buildQueryString({ state });
     return requestJson<ContactHelpline[]>(`/contacts${qs}`);
+  },
+  queryAssistant(payload: AssistantQueryRequest) {
+    return requestJson<AssistantQueryResponse>("/assistant/query", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
   submitReport(payload: ReportRequest) {
     return requestJson<ReportResponse>("/reports", {
@@ -213,11 +233,16 @@ export const httpApiClient: ApiClient = {
     return session;
   },
   async logout() {
-    await requestJson<void>("/auth/logout", { method: "POST" });
-    setAuthToken(null);
-    if (typeof window !== "undefined") {
-      const { wipeHelperVault } = await import("../offline/helper-vault");
-      await wipeHelperVault();
+    try {
+      await requestJson<void>("/auth/logout", { method: "POST" });
+    } catch {
+      // Clear local credentials and helper vault even if offline or token expired
+    } finally {
+      setAuthToken(null);
+      if (typeof window !== "undefined") {
+        const { wipeHelperVault } = await import("../offline/helper-vault");
+        await wipeHelperVault();
+      }
     }
   },
   getMe() {

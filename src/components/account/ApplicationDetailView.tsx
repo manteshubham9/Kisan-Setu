@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import type { AppLocale } from "@/i18n/config";
+import { normalizeLocale } from "@/i18n/config";
 import { getApiClient, type ApplicationStage, type TrackedApplication } from "@/lib/api";
-import { pickLocalized } from "@/lib/format";
+import { formatPlainDate, pickLocalized } from "@/lib/format";
 import { useAppStore } from "@/lib/store/app-store";
 import { TrustBadge } from "../trust/TrustBadge";
 import { Button } from "../ui/Button";
@@ -39,7 +39,7 @@ const REJECTION_GUIDES = [
 ];
 
 export function ApplicationDetailView({ applicationId }: { applicationId: string }) {
-  const locale = useLocale() as AppLocale;
+  const locale = normalizeLocale(useLocale());
   const t = useTranslations("me");
   const tc = useTranslations("common");
 
@@ -59,7 +59,6 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
     "IDLE" | "REQUESTING_URL" | "UPLOADING" | "CONFIRMING" | "CONFIRMED" | "ERROR"
   >("IDLE");
   const [uploadMessage, setUploadMessage] = useState<string | null>(null);
-  const [uploadedMockUrl, setUploadedMockUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (localMatch || !user) return;
@@ -158,20 +157,17 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
     if (!resolvedMime) {
       setUploadState("ERROR");
       setUploadMessage("Only image files (JPG, PNG, WebP, GIF) and PDFs are allowed.");
-      setUploadedMockUrl(null);
       return;
     }
     if (file.size <= 0 || file.size >= MAX_BYTES) {
       setUploadState("ERROR");
       setUploadMessage("Attachment must be smaller than 5 MB.");
-      setUploadedMockUrl(null);
       return;
     }
 
     try {
       setUploadState("REQUESTING_URL");
-      setUploadMessage("Requesting signed upload URL...");
-      setUploadedMockUrl(null);
+      setUploadMessage("Preparing receipt upload...");
       const api = await getApiClient();
       const signed = await api.requestAttachmentUpload(app.id, {
         fileName: file.name,
@@ -180,22 +176,20 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
       });
 
       setUploadState("UPLOADING");
-      setUploadMessage(`Uploading proof to signed URL (${signed.uploadUrl})...`);
+      setUploadMessage("Uploading receipt...");
       const etag = await api.uploadToSignedUrl(signed, file);
 
       setUploadState("CONFIRMING");
-      setUploadMessage("Confirming uploaded attachment...");
-      const confirmed = await api.confirmAttachmentUpload(app.id, signed.attachmentId, {
+      setUploadMessage("Saving receipt...");
+      await api.confirmAttachmentUpload(app.id, signed.attachmentId, {
         fileName: file.name,
         mimeType: resolvedMime,
         sizeBytes: file.size,
         etag,
       });
 
-      const resolvedUrl = confirmed.mockUrl ?? signed.uploadUrl;
       setUploadState("CONFIRMED");
-      setUploadedMockUrl(resolvedUrl);
-      setUploadMessage(`Confirmed (${confirmed.attachmentId}) at ${confirmed.confirmedAt}`);
+      setUploadMessage(`Receipt "${file.name}" attached.`);
 
       const updated: TrackedApplication = {
         ...app,
@@ -207,9 +201,8 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
     } catch (err) {
       setUploadState("ERROR");
       setUploadMessage(
-        err instanceof Error ? err.message : "Failed to upload proof attachment.",
+        err instanceof Error ? err.message : "Could not attach receipt right now.",
       );
-      setUploadedMockUrl(null);
     }
   };
 
@@ -229,7 +222,7 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
         </h1>
         <p className="text-sm text-[var(--color-text-muted)]">
           {tc("selfReportedLabel")} · Reference: {app.referenceNo ?? "Not entered"} · Applied on:{" "}
-          {app.appliedOn ?? "Not recorded"}
+          {app.appliedOn ? formatPlainDate(app.appliedOn, locale) : "Not recorded"}
         </p>
       </header>
 
@@ -317,10 +310,7 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
                 : "bg-[var(--color-trust-verified-bg)] text-[var(--color-trust-verified-text)]"
             }`}
           >
-            <p>
-              Upload state ({uploadState}): {uploadMessage}
-            </p>
-            {uploadedMockUrl ? <p className="mt-1 break-all">URL: {uploadedMockUrl}</p> : null}
+            <p>{uploadMessage}</p>
           </div>
         ) : null}
 
@@ -361,11 +351,11 @@ export function ApplicationDetailView({ applicationId }: { applicationId: string
           {app.events.map((ev) => (
             <li key={ev.id} className="rounded bg-[var(--color-surface-sand)] p-3">
               <p className="font-bold">
-                {ev.fromStage} → {ev.toStage}
+                {t(`stages.${ev.fromStage}`)} → {t(`stages.${ev.toStage}`)}
               </p>
               <p>{ev.note}</p>
               <p className="text-xs text-[var(--color-text-muted)]">
-                {new Date(ev.createdAt).toLocaleString("en-IN")}
+                {formatPlainDate(ev.createdAt, locale)}
               </p>
             </li>
           ))}

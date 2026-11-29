@@ -8,7 +8,7 @@ export default function PrivacyPage() {
         <li>Discovery and eligibility checks work without creating an account.</li>
         <li>We never collect Aadhaar numbers, bank account numbers, passwords, or government portal OTPs.</li>
         <li>Guest wizard answers stay on your device unless you sign in and grant sync consent.</li>
-        <li>Signed-in users can view, export (JSON), or erase all account data from /me at any time.</li>
+        <li>Signed-in users can view, download, or erase all account data from My Space at any time.</li>
       </ul>
     </article>
   );

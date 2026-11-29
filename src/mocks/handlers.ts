@@ -2,6 +2,7 @@ import { http, HttpResponse } from "msw";
 import { mockStore } from "./mock-store";
 import type {
   ApplicationEventCreate,
+  AssistantQueryRequest,
   AttachmentConfirmRequest,
   AttachmentUploadRequest,
   BenefitEstimateRequest,
@@ -116,6 +117,15 @@ export const handlers = [
   http.get("*/api/v1/states/:code/coverage", ({ params }) =>
     handleJson(() => mockStore.getStateCoverage(String(params.code))),
   ),
+
+  http.get("*/api/v1/states/:code/districts", ({ params }) =>
+    handleJson(() => mockStore.getStateDistricts(String(params.code))),
+  ),
+
+  http.post("*/api/v1/assistant/query", async ({ request }) => {
+    const body = (await request.json()) as AssistantQueryRequest;
+    return handleJson(() => mockStore.queryAssistant(body));
+  }),
 
   http.get("*/api/v1/offices", ({ request }) => {
     const url = new URL(request.url);

@@ -105,6 +105,11 @@ export const mockApiClient: ApiClient = {
       () => httpApiClient.getStateCoverage(code),
       () => mockStore.getStateCoverage(code),
     ),
+  getStateDistricts: (code) =>
+    runMock(
+      () => httpApiClient.getStateDistricts(code),
+      () => mockStore.getStateDistricts(code),
+    ),
   getOffices: (state, district) =>
     runMock(
       () => httpApiClient.getOffices(state, district),
@@ -112,6 +117,11 @@ export const mockApiClient: ApiClient = {
     ),
   getContacts: (state) =>
     runMock(() => httpApiClient.getContacts(state), () => mockStore.getContacts(state)),
+  queryAssistant: (payload) =>
+    runMock(
+      () => httpApiClient.queryAssistant(payload),
+      () => mockStore.queryAssistant(payload),
+    ),
   submitReport: (payload) =>
     runMock(() => httpApiClient.submitReport(payload), () => mockStore.submitReport(payload)),
   requestCallback: (payload) =>
@@ -141,11 +151,16 @@ export const mockApiClient: ApiClient = {
     return res;
   },
   logout: async () => {
-    await runMock(() => httpApiClient.logout(), () => mockStore.logout());
-    setAuthToken(null);
-    if (typeof window !== "undefined") {
-      const { wipeHelperVault } = await import("../offline/helper-vault");
-      await wipeHelperVault();
+    try {
+      await runMock(() => httpApiClient.logout(), () => mockStore.logout());
+    } catch {
+      // Proceed with local wipe even if offline or expired
+    } finally {
+      setAuthToken(null);
+      if (typeof window !== "undefined") {
+        const { wipeHelperVault } = await import("../offline/helper-vault");
+        await wipeHelperVault();
+      }
     }
   },
   getMe: () => runMock(() => httpApiClient.getMe(), () => mockStore.getMe()),

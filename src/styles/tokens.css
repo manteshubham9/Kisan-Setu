@@ -7,12 +7,19 @@
   --color-warm: #B5472B;
   --color-warm-bg: #FDECE8;
   --color-on-warm: #FFFFFF;
-  --color-surface-sand: #F7F2E8;
-  --color-surface-white: #FFFFFF;
-  --color-surface-subtle: #EFE8DA;
+  --color-surface-sand: #FBF5E8;
+  --color-surface-white: #FFFDF8;
+  --color-surface-subtle: #F2E7D2;
+  --color-surface-cream: #F6ECD9;
+  --color-hero-from: #0D4F4E;
+  --color-hero-to: #17726B;
+  --color-hero-sky: #FDF0CE;
+  --color-hero-field: #2D7D4F;
+  --color-hero-soil: #8C583A;
+  --color-water: #1D759B;
   --color-text-ink: #1C2321;
-  --color-text-muted: #47524E;
-  --color-border: #D6CFC0;
+  --color-text-muted: #4A5550;
+  --color-border: #DDD1BC;
 
   --color-trust-verified-bg: #E8F6EC;
   --color-trust-verified-text: #146C2E;
@@ -38,13 +45,13 @@
   --color-stale-text: #713F12;
   --color-stale-border: #CA8A04;
 
-  --radius-input: 8px;
-  --radius-card: 16px;
+  --radius-input: 10px;
+  --radius-card: 18px;
   --radius-sheet: 24px;
   --radius-chip: 9999px;
 
-  --shadow-card: 0 1px 3px rgba(28, 35, 33, 0.08);
-  --shadow-sheet: 0 12px 32px rgba(28, 35, 33, 0.16);
+  --shadow-card: 0 4px 14px rgba(62, 49, 30, 0.07);
+  --shadow-sheet: 0 14px 36px rgba(28, 35, 33, 0.18);
 }
 
 html[data-theme="outdoor"] {
@@ -59,6 +66,13 @@ html[data-theme="outdoor"] {
   --color-surface-sand: #FFFFFF;
   --color-surface-white: #FFFFFF;
   --color-surface-subtle: #F2F2F2;
+  --color-surface-cream: #F5F5F5;
+  --color-hero-from: #06302F;
+  --color-hero-to: #083D3D;
+  --color-hero-sky: #FFF7D6;
+  --color-hero-field: #0B4A1E;
+  --color-hero-soil: #5A351E;
+  --color-water: #0D4E6B;
   --color-text-ink: #000000;
   --color-text-muted: #1F2937;
   --color-border: #111111;

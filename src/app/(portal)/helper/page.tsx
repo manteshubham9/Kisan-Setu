@@ -1,5 +1,10 @@
+import { AuthGuard } from "@/components/account/AuthGuard";
 import { HelperModeView } from "@/components/helper/HelperModeView";
 
 export default function HelperPage() {
-  return <HelperModeView />;
+  return (
+    <AuthGuard>
+      <HelperModeView />
+    </AuthGuard>
+  );
 }

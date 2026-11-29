@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import type { AppLocale } from "@/i18n/config";
 import type { Trust } from "@/lib/api/types";
+import { formatPlainDate } from "@/lib/format";
 import { BookOpenIcon } from "../ui/Icons";
 import { ExternalOfficialLink } from "./ExternalOfficialLink";
 import { TrustBadge } from "./TrustBadge";
@@ -17,6 +19,7 @@ export interface SourceDrawerProps {
 
 export function SourceDrawer({ trust, triggerLabel }: SourceDrawerProps) {
   const [open, setOpen] = useState(false);
+  const locale = useLocale() as AppLocale;
   const t = useTranslations("trust");
   const tc = useTranslations("common");
 
@@ -43,12 +46,6 @@ export function SourceDrawer({ trust, triggerLabel }: SourceDrawerProps) {
               <TrustBadge trust={trust} />
             </div>
 
-            {trust.rulesetVersion ? (
-              <p className="text-sm text-[var(--color-text-muted)]">
-                Ruleset: <span className="font-semibold text-[var(--color-text-ink)]">{trust.rulesetVersion}</span>
-              </p>
-            ) : null}
-
             {trust.sources.length === 0 ? (
               <p className="rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-sand)] p-3 text-sm text-[var(--color-text-muted)]">
                 {tc("emptyTitle")}
@@ -70,7 +67,7 @@ export function SourceDrawer({ trust, triggerLabel }: SourceDrawerProps) {
                       </p>
                     ) : null}
                     <p className="text-sm text-[var(--color-text-muted)]">
-                      {t("sourceRetrieved")}: {src.retrievedAt}
+                      {t("sourceRetrieved")}: {formatPlainDate(src.retrievedAt, locale)}
                     </p>
                     <div className="mt-3">
                       <ExternalOfficialLink href={src.url}>

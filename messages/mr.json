@@ -2,20 +2,28 @@
   "_meta": {
     "status": "DRAFT - NEEDS REVIEW",
     "locale": "mr",
-    "note": "Unreviewed draft Marathi UI strings — pending content steward sign-off before production launch."
+    "nativeName": "मराठी",
+    "script": "Devanagari",
+    "note": "Unreviewed draft locale file — awaiting native-speaker review before removing Draft translation label."
   },
   "common": {
     "brandName": "किसानसेतू",
     "tagline": "पडताळलेल्या सरकारी योजनांपर्यंत शेतकऱ्याचा पूल",
     "notGovtDisclaimer": "स्वतंत्र मार्गदर्शक साथीदार — ही सरकारी वेबसाइट नाही. अर्ज फक्त अधिकृत सरकारी पोर्टलवर सादर केले जातात.",
-    "sampleModeBanner": "नमुना डेटा — खऱ्या योजना नाहीत. खरा सर्व्हर जोडण्यासाठी NEXT_PUBLIC_API_MODE=http वापरा.",
+    "sampleModeBanner": "नमुना डेटासह डेमो — दाखवलेल्या योजना खऱ्या नाहीत.",
     "offlineBanner": "तुम्ही ऑफलाइन आहात. जतन केलेल्या योजना आणि पात्रता तपासणी अजूनही वापरता येते.",
     "outdoorMode": "उन्हात वाचण्यासाठी हाय-कॉन्ट्रास्ट मोड",
     "outdoorModeOn": "आउटडोअर मोड चालू",
     "outdoorModeOff": "आउटडोअर मोड बंद",
+    "outdoorSuggestTitle": "In bright sunlight?",
+    "outdoorSuggestCta": "Turn on outdoor view",
     "languageLabel": "भाषा",
-    "draftBadge": "DRAFT - NEEDS REVIEW",
+    "changeLanguage": "Choose language",
+    "draftBadge": "Draft translation",
     "draftTranslation": "Draft translation",
+    "languageChooserTitle": "Choose your language",
+    "languageChooserSubtitle": "Pick a language you prefer. Languages marked Draft translation are awaiting native-speaker review.",
+    "languageChooserContinue": "Continue in English",
     "loading": "माहिती लोड होत आहे...",
     "errorTitle": "काहीतरी चुकले",
     "errorRetry": "पुन्हा प्रयत्न करा",
@@ -38,6 +46,13 @@
     "voiceUnsupported": "या ब्राउझरमध्ये आवाज शोध उपलब्ध नाही",
     "installApp": "किसानसेतू अ‍ॅप इंस्टॉल करा",
     "helplineShort": "हेल्पलाइन",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "profileMenuLabel": "My profile menu",
+    "mustHave": "Must have",
+    "helpsIfYouHave": "Helps if you have",
+    "updatedSinceVisit": "Updated since you last visited",
+    "lastCheckedLabel": "Last checked",
     "preliminaryDisclaimer": "प्राथमिक तपासणी. अंतिम पात्रता संबंधित विभाग ठरवतो.",
     "estimateNotice": "अंदाज — हमी नाही. प्रत्यक्ष लाभ विभागीय पडताळणीवर अवलंबून असतो.",
     "selfReportedLabel": "तुम्ही नोंदवलेले",
@@ -55,7 +70,8 @@
     "trust": "पडताळणी पद्धत",
     "coverage": "कव्हरेज",
     "myAccount": "माझे खाते",
-    "helperMode": "हेल्पर मोड"
+    "helperMode": "हेल्पर मोड",
+    "assistant": "Ask Sahayak"
   },
   "trust": {
     "classes": {
@@ -135,12 +151,15 @@
     "loadMore": "अधिक योजना लोड करा",
     "deadlineLabelShort": "अंतिम तारीख: {date}",
     "ongoingLabel": "सतत सुरू",
+    "centralLabel": "Central · All India",
+    "stateLabel": "State scheme",
     "viewDetail": "तपशील व तपासणी"
   },
   "schemeDetail": {
     "summary30s": "३० सेकंदांचा सोपा सारांश",
     "playAudio": "सारांश ऐका",
     "pauseAudio": "ऑडिओ थांबवा",
+    "noAudioNote": "Voice recording is not available for this scheme yet.",
     "checkQualifyCta": "मी पात्र ठरू शकतो का ते तपासा",
     "applyGuideCta": "अधिकृत अर्ज कसा करावा",
     "reportError": "चूक कळवा",
@@ -184,26 +203,74 @@
   "wizard": {
     "title": "प्राथमिक पात्रता तपासणी",
     "stepProgress": "टप्पा {current} / {total}",
+    "optionalBadge": "Optional",
+    "coreDoneNote": "5 core questions complete",
     "offlineReady": "{state} साठी ऑफलाइन नियम तयार — इंटरनेटशिवाय चालते",
     "saveProgressNote": "तुम्ही लॉगिन करेपर्यंत तुमची उत्तरे फक्त या उपकरणावर राहतात.",
+    "continuePromptTitle": "Continue where you left off?",
+    "continuePromptBody": "You have saved answers on this device from an earlier check.",
+    "continueSavedCta": "Continue where you left off",
+    "startFreshCta": "Start fresh",
+    "improveCheckpointTitle": "Ready to see your matches — or refine with 6 optional questions",
+    "improveCheckpointBody": "Your 5 core answers are enough to check main schemes. Optional questions help catch women, SHG, senior citizen, district, or income support.",
+    "improveResultsCta": "Improve my results",
     "seeResultsNow": "आतापर्यंतच्या उत्तरांवरून निकाल पहा",
+    "landUnitLabel": "Choose your land unit",
+    "landUnitHelper": "Enter land size or tap a range below",
+    "under18Note": "Most adult schemes apply from age 18+. Youth, student, or family-head options may still apply — for privacy, your under-18 choice is not stored.",
     "steps": {
-      "stateCode": { "question": "तुम्ही कोणत्या राज्यात किंवा केंद्रशासित प्रदेशात शेती करता?", "hint": "योग्य योजना निवडण्यासाठी." },
-      "districtCode": { "question": "तुमचा जिल्हा कोणता आहे?", "hint": "ऐच्छिक — नसल्यास वगळू शकता." },
-      "farmerType": { "question": "तुमचा मुख्य शेती व्यवसाय कोणता?", "hint": "सर्वात जवळचा पर्याय निवडा." },
-      "tenure": { "question": "जमीन मालकीचा प्रकार कोणता?", "hint": "स्वतःची, संयुक्त कुटुंब किंवा कुळ जमिनीसाठी नियम वेगळे असतात." },
-      "landRange": { "question": "तुम्ही किती शेतजमिनीवर शेती करता?", "hint": "अंदाजे क्षेत्र निवडा." },
-      "crops": { "question": "तुम्ही कोणती पिके किंवा पूरक व्यवसाय करता?", "hint": "लागू असलेले सर्व निवडा." },
-      "socialCategory": { "question": "सामाजिक प्रवर्ग (ऐच्छिक)", "hint": "का विचारतो: SC/ST/OBC साठी काही योजनांत जास्त अनुदान असते. वगळू शकता." },
-      "gender": { "question": "लिंग (ऐच्छिक)", "hint": "का विचारतो: महिला शेतकरी व बचत गटांसाठी खास तरतुदी असतात. वगळू शकता." },
-      "ageBand": { "question": "वयोगट (ऐच्छिक)", "hint": "पेन्शन आणि युवा योजनांसाठी." },
-      "hasBankAccount": { "question": "तुमचे आधार-संलग्न सक्रिय बँक खाते आहे का?", "hint": "फक्त होय/नाही — आम्ही कधीही आधार किंवा बँक खाते क्रमांक विचारत नाही." },
-      "incomeBand": { "question": "वार्षिक कौटुंबिक उत्पन्न गट (ऐच्छिक)", "hint": "का विचारतो: काही कल्याण योजना उत्पन्नावर आधारित असतात. वगळू शकता." }
+      "stateCode": {
+        "question": "तुम्ही कोणत्या राज्यात किंवा केंद्रशासित प्रदेशात शेती करता?",
+        "hint": "योग्य योजना निवडण्यासाठी."
+      },
+      "tenure": {
+        "question": "जमीन मालकीचा प्रकार कोणता?",
+        "hint": "स्वतःची, संयुक्त कुटुंब किंवा कुळ जमिनीसाठी नियम वेगळे असतात."
+      },
+      "landRange": {
+        "question": "तुम्ही किती शेतजमिनीवर शेती करता?",
+        "hint": "अंदाजे क्षेत्र निवडा."
+      },
+      "farmerType": {
+        "question": "तुमचा मुख्य शेती व्यवसाय कोणता?",
+        "hint": "सर्वात जवळचा पर्याय निवडा."
+      },
+      "hasBankAccount": {
+        "question": "तुमचे आधार-संलग्न सक्रिय बँक खाते आहे का?",
+        "hint": "फक्त होय/नाही — आम्ही कधीही आधार किंवा बँक खाते क्रमांक विचारत नाही."
+      },
+      "districtCode": {
+        "question": "तुमचा जिल्हा कोणता आहे?",
+        "hint": "ऐच्छिक — जिल्ह्यांची यादी सध्या अपुरी आहे. जिल्हा नसल्यास पुढे जा."
+      },
+      "socialCategory": {
+        "question": "सामाजिक प्रवर्ग (ऐच्छिक)",
+        "hint": "का विचारतो: SC/ST/OBC साठी काही योजनांत जास्त अनुदान असते. वगळू शकता."
+      },
+      "gender": {
+        "question": "लिंग (ऐच्छिक)",
+        "hint": "का विचारतो: महिला शेतकरी व बचत गटांसाठी खास तरतुदी असतात. वगळू शकता."
+      },
+      "shgMember": {
+        "question": "Are you a member of a Self-Help Group (SHG) or FPO? (optional)",
+        "hint": "Why we ask: women SHG circles and FPO members unlock group livestock, equipment, and credit support."
+      },
+      "ageBand": {
+        "question": "वयोगट (ऐच्छिक)",
+        "hint": "पेन्शन आणि युवा योजनांसाठी."
+      },
+      "incomeBand": {
+        "question": "वार्षिक कौटुंबिक उत्पन्न गट (ऐच्छिक)",
+        "hint": "का विचारतो: काही कल्याण योजना उत्पन्नावर आधारित असतात. वगळू शकता."
+      }
     }
   },
   "results": {
     "title": "तुमचे प्राथमिक पात्रता निकाल",
-    "rulesetMeta": "नियम आवृत्ती {version} नुसार तपासणी",
+    "rulesetMeta": "तपासणी तारीख: {date}",
+    "verifiedMatchesLabel": "Checked scheme matches",
+    "staleMatchesLabel": "Needs re-check",
+    "staleSummaryNote": "Schemes marked Needs re-check have older review dates and are counted separately.",
     "editAnswers": "उत्तरे बदला",
     "groups": {
       "LIKELY": "योग्य ठरू शकणाऱ्या योजना",
@@ -237,11 +304,17 @@
   "auth": {
     "title": "इतर उपकरणांवर जतन करण्यासाठी साइन इन करा",
     "subtitle": "ऐच्छिक — लॉगिनशिवायही योजना शोध व तपासणी सुरू राहते.",
+    "signInPageTitle": "Sign in to KisanSetu",
     "phoneLabel": "१० अंकी मोबाइल क्रमांक",
     "requestOtp": "ओटीपी पाठवा",
+    "resendIn": "Resend code in {seconds}s",
+    "resendNow": "Resend code",
     "otpLabel": "६ अंकी ओटीपी",
     "verifyOtp": "पडताळणी करा",
     "logout": "साइन आउट",
+    "rateLimitNotice": "Too many requests. Please wait before asking for another code.",
+    "sessionExpired": "Your session ended. Please sign in again to continue.",
+    "migratedNotice": "Saved items from this device were added to your account.",
     "noSensitiveNote": "फक्त किसानसेतू साइन-इनसाठी मोबाइल क्रमांक घेतला जातो — आधार किंवा सरकारी ओटीपी कधीही नाही."
   },
   "me": {
@@ -282,6 +355,22 @@
     "callbackTitle": "मोफत कॉलबॅक विनंती",
     "grievanceTitle": "अधिकृत तक्रार मार्गदर्शन",
     "reportFormTitle": "चूक किंवा संशयास्पद साइट कळवा"
+  },
+  "assistant": {
+    "floatingCta": "Ask Sahayak",
+    "title": "Sahayak — Plain Scheme Guide",
+    "subtitle": "Ask about schemes, documents, or next steps in simple words.",
+    "aiDisclaimer": "AI can make mistakes. Final decisions rest with the concerned government department.",
+    "sampleNotice": "Demo sample answer — not connected to live scheme service.",
+    "verifiedBasis": "From verified sources",
+    "generalBasis": "General guidance, not from a scheme record",
+    "askPlaceholder": "Ask about drip irrigation, income support, tenant schemes, or documents...",
+    "sendBtn": "Ask Sahayak",
+    "voicePrompt": "Speak question",
+    "helpfulBtn": "Helpful",
+    "wrongBtn": "Wrong / unclear",
+    "feedbackThanks": "Feedback sent for steward review.",
+    "humanHelpCta": "Talk to official helplines"
   },
   "trustPage": {
     "title": "किसानसेतू माहिती कशी पडताळते",

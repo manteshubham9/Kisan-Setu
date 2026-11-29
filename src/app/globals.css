@@ -1,12 +1,8 @@
-@import "@fontsource/mukta/400.css";
-@import "@fontsource/mukta/500.css";
-@import "@fontsource/mukta/600.css";
-@import "@fontsource/mukta/700.css";
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
 @theme inline {
-  --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-sans: "Noto Sans", system-ui, -apple-system, sans-serif;
 
   --color-primary: var(--color-primary);
   --color-primary-hover: var(--color-primary-hover);

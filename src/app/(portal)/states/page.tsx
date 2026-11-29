@@ -4,6 +4,8 @@ import { getApiClient } from "@/lib/api";
 import { INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
 import { Chip } from "@/components/ui/Chip";
 
+export const revalidate = 3600;
+
 export default async function StatesPage() {
   const t = await getTranslations("statesPage");
   const api = await getApiClient();
@@ -34,9 +36,7 @@ export default async function StatesPage() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="text-lg font-bold text-[var(--color-text-ink)]">{ref.name}</h3>
-                <p className="text-xs text-[var(--color-text-muted)]">
-                  {ref.nameHi} · {ref.code}
-                </p>
+                <p className="text-xs text-[var(--color-text-muted)]">{ref.nameHi}</p>
               </div>
               <Chip variant={verified > 0 ? "primary" : "neutral"}>
                 {t(`status.${status}`)}

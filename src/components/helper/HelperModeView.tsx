@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Printer, ShieldCheck, Trash2, UserPlus } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { z } from "zod";
-import { INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
+import { normalizeLocale } from "@/i18n/config";
+import { getStateDisplayName, INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
+import { formatPlainDate } from "@/lib/format";
 import {
   addHelperFarmerToVault,
   listHelperFarmers,
@@ -29,16 +31,32 @@ const HelperFarmerSchema = z.object({
   }),
 });
 
+const TENURE_LABELS: Record<string, string> = {
+  OWNER: "Landowner",
+  JOINT: "Joint / family land",
+  TENANT: "Tenant",
+  SHARECROPPER: "Sharecropper",
+  LANDLESS_ALLIED: "No farmland / Allied work",
+};
+
+const LAND_RANGE_LABELS: Record<string, string> = {
+  NONE: "No agricultural land",
+  UP_TO_1_HA: "Up to 1 hectare",
+  "1_TO_2_HA": "1 to 2 hectares",
+  "2_TO_5_HA": "2 to 5 hectares",
+  ABOVE_5_HA: "Above 5 hectares",
+};
+
 export function HelperModeView() {
   const t = useTranslations("helper");
   const tc = useTranslations("common");
+  const locale = normalizeLocale(useLocale());
   const router = useRouter();
 
   const updateWizardProfile = useAppStore((s) => s.updateWizardProfile);
   const setWizardStep = useAppStore((s) => s.setWizardStep);
 
   const [farmers, setFarmers] = useState<HelperFarmerMinRecord[]>([]);
-  const [vaultEncrypted, setVaultEncrypted] = useState<boolean | null>(null);
   const [selectedSummary, setSelectedSummary] = useState<HelperFarmerMinRecord | null>(null);
 
   useEffect(() => {
@@ -63,7 +81,7 @@ export function HelperModeView() {
   });
 
   const onSubmit = form.handleSubmit(async (data) => {
-    const { record, encrypted } = await addHelperFarmerToVault({
+    const { record } = await addHelperFarmerToVault({
       label: data.label,
       stateCode: data.stateCode,
       tenure: data.tenure,
@@ -71,10 +89,9 @@ export function HelperModeView() {
       hasBankAccount: data.hasBankAccount,
       consent: {
         granted: data.consentRecorded,
-        textVersion: "v1.0-dpdp",
+        textVersion: "consent-v1",
       },
     });
-    setVaultEncrypted(encrypted);
     setFarmers((prev) => [record, ...prev]);
     setSelectedSummary(record);
     form.reset({
@@ -119,9 +136,8 @@ export function HelperModeView() {
         <p className="inline-flex items-center gap-1.5 rounded bg-[var(--color-trust-verified-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--color-trust-verified-text)]">
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           <span>
-            Minimum fields only · IndexedDB WebCrypto AES-GCM encrypted at rest
-            {vaultEncrypted === false ? " (fallback unencrypted)" : ""} · Auto-expires in{" "}
-            {Number(process.env.NEXT_PUBLIC_HELPER_TTL_HOURS) || 24}h · Wiped on sign-out
+            Only basic details are stored on this device with farmer permission, cleared
+            automatically after one day, and wiped on sign-out.
           </span>
         </p>
       </div>
@@ -251,9 +267,11 @@ export function HelperModeView() {
                 <div>
                   <p className="font-bold text-[var(--color-text-ink)]">{p.label}</p>
                   <p className="text-sm text-[var(--color-text-muted)]">
-                    State: {p.stateCode} · Tenure: {p.tenure} · Land: {p.landRange} · Consent:{" "}
-                    {p.consent.textVersion} ({new Date(p.consent.recordedAt).toLocaleDateString("en-IN")}) ·
-                    Expires: {new Date(p.expiresAt).toLocaleString("en-IN")}
+                    {getStateDisplayName(p.stateCode)}
+                    {p.tenure ? ` · ${TENURE_LABELS[p.tenure] ?? p.tenure}` : ""}
+                    {p.landRange ? ` · ${LAND_RANGE_LABELS[p.landRange] ?? p.landRange}` : ""} ·
+                    Consent recorded {formatPlainDate(p.consent.recordedAt, locale)} · Clears{" "}
+                    {formatPlainDate(p.expiresAt, locale)}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -290,22 +308,28 @@ export function HelperModeView() {
           </p>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="font-bold">State</dt>
-              <dd>{selectedSummary.stateCode}</dd>
+              <dt className="font-bold">State or UT</dt>
+              <dd>{getStateDisplayName(selectedSummary.stateCode)}</dd>
             </div>
             <div>
               <dt className="font-bold">Land Relationship</dt>
-              <dd>{selectedSummary.tenure}</dd>
+              <dd>
+                {selectedSummary.tenure
+                  ? (TENURE_LABELS[selectedSummary.tenure] ?? selectedSummary.tenure)
+                  : "Not specified"}
+              </dd>
             </div>
             <div>
               <dt className="font-bold">Land Range</dt>
-              <dd>{selectedSummary.landRange}</dd>
+              <dd>
+                {selectedSummary.landRange
+                  ? (LAND_RANGE_LABELS[selectedSummary.landRange] ?? selectedSummary.landRange)
+                  : "Not specified"}
+              </dd>
             </div>
             <div>
-              <dt className="font-bold">Consent Recorded</dt>
-              <dd>
-                Yes ({selectedSummary.consent.textVersion} · {selectedSummary.consent.recordedAt})
-              </dd>
+              <dt className="font-bold">Permission Recorded</dt>
+              <dd>Yes ({formatPlainDate(selectedSummary.consent.recordedAt, locale)})</dd>
             </div>
           </dl>
         </section>

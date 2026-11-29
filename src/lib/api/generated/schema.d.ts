@@ -409,6 +409,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/states/{code}/districts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get versioned districts list for a state or UT */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Versioned state/UT districts payload */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StateDistrictsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assistant/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Query the Sahayak AI assistant (backend LLM call; citations and refusals enforced) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AssistantQueryRequest"];
+                };
+            };
+            responses: {
+                /** @description Assistant response with verified citations or general guidance label */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AssistantQueryResponse"];
+                    };
+                };
+                /** @description Invalid assistant request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/offices": {
         parameters: {
             query?: never;
@@ -1617,6 +1704,8 @@ export interface components {
             en: string;
             hi?: string;
             mr?: string;
+        } & {
+            [key: string]: string;
         };
         SourceRef: {
             id: string;
@@ -1694,7 +1783,7 @@ export interface components {
         EligibilityRuleItem: {
             id: string;
             /** @enum {string} */
-            field: "stateCode" | "districtCode" | "farmerType" | "tenure" | "landRange" | "activities" | "crops" | "socialCategory" | "gender" | "ageBand" | "hasBankAccount" | "incomeBand";
+            field: "stateCode" | "districtCode" | "farmerType" | "tenure" | "landRange" | "activities" | "crops" | "socialCategory" | "gender" | "ageBand" | "hasBankAccount" | "shgMember" | "incomeBand";
             /** @enum {string} */
             operator: "eq" | "neq" | "in" | "not_in" | "lte" | "gte" | "contains_any";
             value: string | number | string[];
@@ -1815,6 +1904,8 @@ export interface components {
             /** @enum {string} */
             hasBankAccount?: "YES" | "NO" | "UNSURE";
             /** @enum {string} */
+            shgMember?: "YES" | "NO" | "UNSURE";
+            /** @enum {string} */
             incomeBand?: "BELOW_1L" | "1L_TO_3L" | "3L_TO_8L" | "ABOVE_8L";
         };
         EligibilityEvaluateRequest: {
@@ -1927,6 +2018,53 @@ export interface components {
             /** Format: date */
             lastReviewedAt?: string | null;
         };
+        StateDistrictItem: {
+            code: string;
+            name: string;
+            lgdCode?: string;
+        };
+        StateDistrictsResponse: {
+            stateCode: string;
+            version: string;
+            complete: boolean;
+            sourceLabel: string;
+            districts: components["schemas"]["StateDistrictItem"][];
+        };
+        AssistantCitation: {
+            schemeSlug: string;
+            sourceId: string;
+            title: string;
+            /** Format: uri */
+            url: string;
+        };
+        AssistantSuggestedAction: {
+            label: string;
+            href: string;
+            /** @enum {string} */
+            type: "CHECK_ELIGIBILITY" | "VIEW_SCHEME" | "HUMAN_HELP" | "HELPLINE";
+        };
+        AssistantQueryRequest: {
+            message: string;
+            language: string;
+            profileSummary?: {
+                stateCode?: string;
+                farmerType?: string;
+                tenure?: string;
+                landRange?: string;
+                hasBankAccount?: string;
+                shgMember?: string;
+            };
+        };
+        AssistantQueryResponse: {
+            answer: string;
+            /** @enum {string} */
+            sourceBasis: "VERIFIED_SOURCES" | "GENERAL_GUIDANCE";
+            citations: components["schemas"]["AssistantCitation"][];
+            suggestedActions: components["schemas"]["AssistantSuggestedAction"][];
+            refusalReason?: string;
+            isSample?: boolean;
+            audioUri?: string;
+        };
         StateCoverageDetail: components["schemas"]["StateSummary"] & {
             /** Format: uri */
             statePortalUrl?: string;
@@ -1959,7 +2097,7 @@ export interface components {
         };
         ReportRequest: {
             /** @enum {string} */
-            kind: "SCHEME_ERROR" | "SUSPICIOUS_SITE" | "BROKEN_LINK";
+            kind: "SCHEME_ERROR" | "SUSPICIOUS_SITE" | "BROKEN_LINK" | "ASSISTANT_FEEDBACK";
             schemeSlug?: string;
             suspiciousUrl?: string;
             description: string;
@@ -1969,7 +2107,7 @@ export interface components {
             /** @description 10-digit Indian mobile number; purged within 14 days after callback completion. */
             phone: string;
             /** @enum {string} */
-            preferredLanguage: "en" | "hi" | "mr";
+            preferredLanguage: "en" | "as" | "bn" | "brx" | "doi" | "gu" | "hi" | "kn" | "ks" | "kok" | "mai" | "ml" | "mni" | "mr" | "ne" | "or" | "pa" | "sa" | "sat" | "sd" | "ta" | "te" | "ur";
             /** @description Question, scheme name, or assistance topic. */
             topic: string;
             /**
@@ -2040,6 +2178,7 @@ export interface components {
         OtpRequestResponse: {
             requestId: string;
             expiresInSec: number;
+            resendAfterSec?: number;
             maskedPhone: string;
         };
         OtpVerifyPayload: {
@@ -2056,7 +2195,7 @@ export interface components {
             id: string;
             maskedPhone: string;
             /** @enum {string} */
-            language: "en" | "hi" | "mr";
+            language: "en" | "as" | "bn" | "brx" | "doi" | "gu" | "hi" | "kn" | "ks" | "kok" | "mai" | "ml" | "mni" | "mr" | "ne" | "or" | "pa" | "sa" | "sat" | "sd" | "ta" | "te" | "ur";
             notificationChannels: {
                 inApp: boolean;
                 sms: boolean;
@@ -2067,7 +2206,7 @@ export interface components {
         };
         UserPatchPayload: {
             /** @enum {string} */
-            language?: "en" | "hi" | "mr";
+            language?: "en" | "as" | "bn" | "brx" | "doi" | "gu" | "hi" | "kn" | "ks" | "kok" | "mai" | "ml" | "mni" | "mr" | "ne" | "or" | "pa" | "sa" | "sat" | "sd" | "ta" | "te" | "ur";
             notificationChannels?: {
                 inApp?: boolean;
                 sms?: boolean;

@@ -5,6 +5,8 @@ import { ApiClientError, getApiClient } from "@/lib/api";
 import { SchemeDetailClient } from "@/components/scheme-detail/SchemeDetailClient";
 import { EmptyState, LoadingState } from "@/components/ui/RouteStates";
 
+export const revalidate = 3600;
+
 export default async function SchemeDetailPage({
   params,
 }: {

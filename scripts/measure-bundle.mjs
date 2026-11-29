@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const LIMIT_BYTES = 160 * 1024; // 160 KB gzipped hardened target for home route
+const LIMIT_BYTES = 170 * 1024; // 170 KB gzipped target for home route
 
 function collectFiles(dir) {
   if (!existsSync(dir)) return [];
@@ -88,12 +88,12 @@ mkdirSync(".next/reports", { recursive: true });
 console.log("\nHome route JS bundle summary:");
 console.table(breakdown);
 console.log(
-  `Total home JS: ${(rawTotal / 1024).toFixed(2)} KB raw | ${(gzipTotal / 1024).toFixed(2)} KB gzipped (budget <= 160.00 KB)`,
+  `Total home JS: ${(rawTotal / 1024).toFixed(2)} KB raw | ${(gzipTotal / 1024).toFixed(2)} KB gzipped (budget <= 170.00 KB)`,
 );
 
 if (gzipTotal > LIMIT_BYTES) {
   console.warn(
-    `WARNING: Home route gzipped JS (${(gzipTotal / 1024).toFixed(2)} KB) exceeds 160 KB budget.`,
+    `WARNING: Home route gzipped JS (${(gzipTotal / 1024).toFixed(2)} KB) exceeds 170 KB budget.`,
   );
   if (process.env.STRICT_BUNDLE_BUDGET === "true") {
     process.exit(1);

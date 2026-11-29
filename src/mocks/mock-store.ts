@@ -13,10 +13,13 @@ import {
   FIXTURE_STATE_COVERAGE,
 } from "@fixtures/states.fixture";
 import { INDIAN_STATES_AND_UTS } from "@/lib/data/indian-states";
+import lgdDistrictsData from "@/lib/data/lgd-districts.generated.json";
 import { evaluateEligibilityBatch, isEvaluableState } from "@/lib/rule-engine";
 import { estimateBenefitFromFormula } from "@/lib/rule-engine/calculator";
 import type {
   ApplicationEventCreate,
+  AssistantQueryRequest,
+  AssistantQueryResponse,
   AttachmentConfirmRequest,
   AttachmentConfirmResponse,
   AttachmentUploadRequest,
@@ -37,6 +40,7 @@ import type {
   SavedSchemeEntry,
   SchemesQueryParams,
   SignedUploadResponse,
+  StateDistrictsResponse,
   StateSummary,
   TrackedApplication,
   UserAccount,
@@ -54,6 +58,7 @@ interface MockMemoryState {
   reminders: typeof FIXTURE_REMINDERS;
   consents: typeof FIXTURE_CONSENTS;
   reports: Array<ReportRequest & { id: string; receivedAt: string }>;
+  otpCooldown: Record<string, number[]>;
 }
 
 const state: MockMemoryState = {
@@ -66,6 +71,7 @@ const state: MockMemoryState = {
   reminders: structuredClone(FIXTURE_REMINDERS),
   consents: structuredClone(FIXTURE_CONSENTS),
   reports: [],
+  otpCooldown: {},
 };
 
 export function resetMockState(): void {
@@ -78,6 +84,7 @@ export function resetMockState(): void {
   state.reminders = structuredClone(FIXTURE_REMINDERS);
   state.consents = structuredClone(FIXTURE_CONSENTS);
   state.reports = [];
+  state.otpCooldown = {};
 }
 
 function makeProblem(
@@ -270,6 +277,155 @@ export const mockStore = {
     };
   },
 
+  getStateDistricts(code: string): StateDistrictsResponse {
+    const upper = code.toUpperCase();
+    const ref = INDIAN_STATES_AND_UTS.find((s) => s.code === upper);
+    if (!ref) {
+      throw makeProblem(404, "NOT_FOUND", "State not found", `Unknown state code ${code}`);
+    }
+    const generatedStates = lgdDistrictsData.states as Record<
+      string,
+      Array<{ code: string; name: string; lgdCode?: string }>
+    >;
+    const importedList = generatedStates[upper];
+    if (lgdDistrictsData.complete && Array.isArray(importedList) && importedList.length > 0) {
+      return {
+        stateCode: upper,
+        version: lgdDistrictsData.version,
+        complete: true,
+        sourceLabel: lgdDistrictsData.sourceLabel,
+        districts: importedList,
+      };
+    }
+    return {
+      stateCode: upper,
+      version: lgdDistrictsData.version,
+      complete: false,
+      sourceLabel: "District list incomplete",
+      districts: ref.districts.map((d) => ({ code: d.code, name: d.name })),
+    };
+  },
+
+  queryAssistant(payload: AssistantQueryRequest): AssistantQueryResponse {
+    const msg = payload.message.trim();
+    if (!msg) {
+      throw makeProblem(400, "VALIDATION_FAILED", "Empty message", "Please enter your question.");
+    }
+    if (/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/.test(msg) || /\b(pin|password|otp|account number)\b/i.test(msg)) {
+      return {
+        answer:
+          "Please do not share your Aadhaar number, bank account number, PIN, or OTP here. KisanSetu never collects private bank or identity numbers.",
+        sourceBasis: "GENERAL_GUIDANCE",
+        citations: [],
+        suggestedActions: [
+          { label: "Check preliminary eligibility safely", href: "/check", type: "CHECK_ELIGIBILITY" },
+          { label: "Get human help & helplines", href: "/help", type: "HUMAN_HELP" },
+        ],
+        refusalReason: "Sensitive identity or banking credentials must never be entered in chat.",
+        isSample: true,
+      };
+    }
+
+    const q = msg.toLowerCase();
+    if (q.includes("drip") || q.includes("irrigation") || q.includes("sprinkler")) {
+      return {
+        answer:
+          "[SAMPLE] For Maharashtra drip and sprinkler support, sample scheme rules generally require cultivation in Maharashtra, cotton/sugarcane/vegetable/orchard crops, land records (7/12), and portal pre-sanction before equipment purchase. The concerned department decides final sanction.",
+        sourceBasis: "VERIFIED_SOURCES",
+        citations: [
+          {
+            schemeSlug: "sample-mh-drip-irrigation",
+            sourceId: "src-mh-drip",
+            title: "[SAMPLE] Maharashtra Micro-Irrigation Guidelines",
+            url: "https://mahadbt.maharashtra.gov.in",
+          },
+        ],
+        suggestedActions: [
+          {
+            label: "View sample drip scheme details",
+            href: "/schemes/sample-mh-drip-irrigation",
+            type: "VIEW_SCHEME",
+          },
+          { label: "Check preliminary eligibility", href: "/check", type: "CHECK_ELIGIBILITY" },
+        ],
+        isSample: true,
+      };
+    }
+
+    if (q.includes("tenant") || q.includes("lease") || q.includes("landless") || q.includes("dairy") || q.includes("shg")) {
+      return {
+        answer:
+          "[SAMPLE] Cultivators without own land title can look into tenant crop input support (using a Gram Panchayat cultivation certificate) or allied dairy and poultry group grants where SHG/FPO membership helps.",
+        sourceBasis: "VERIFIED_SOURCES",
+        citations: [
+          {
+            schemeSlug: "sample-tenant-crop-support",
+            sourceId: "src-ten-1",
+            title: "[SAMPLE] Cultivator Support Notification",
+            url: "https://mahadbt.maharashtra.gov.in",
+          },
+          {
+            schemeSlug: "sample-women-shg-dairy",
+            sourceId: "src-dairy-1",
+            title: "[SAMPLE] Allied Dairy Scheme Circular",
+            url: "https://agricoop.nic.in",
+          },
+        ],
+        suggestedActions: [
+          {
+            label: "See sample tenant scheme",
+            href: "/schemes/sample-tenant-crop-support",
+            type: "VIEW_SCHEME",
+          },
+          { label: "Check preliminary eligibility", href: "/check", type: "CHECK_ELIGIBILITY" },
+        ],
+        isSample: true,
+      };
+    }
+
+    if (q.includes("income") || q.includes("6000") || q.includes("pm") || q.includes("kisan") || q.includes("document")) {
+      return {
+        answer:
+          "[SAMPLE] Seasonal income support sample records require land records (7/12 or Khatauni) and an active Aadhaar-seeded bank account so Direct Benefit Transfers succeed. Never pay any agent; check your answers safely in the eligibility checker.",
+        sourceBasis: "VERIFIED_SOURCES",
+        citations: [
+          {
+            schemeSlug: "sample-income-support",
+            sourceId: "src-inc-1",
+            title: "[SAMPLE] Operational Guidelines 2026",
+            url: "https://pmkisan.gov.in",
+          },
+        ],
+        suggestedActions: [
+          {
+            label: "Open income support checklist",
+            href: "/schemes/sample-income-support?tab=documents",
+            type: "VIEW_SCHEME",
+          },
+          { label: "Check preliminary eligibility", href: "/check", type: "CHECK_ELIGIBILITY" },
+        ],
+        isSample: true,
+        audioUri: "/audio/sample-summary.wav",
+      };
+    }
+
+    return {
+      answer:
+        "[SAMPLE] General guidance: Use the 5-step eligibility check to match schemes for your state, land size, and bank account status, or speak to the Kisan Call Centre (1800-180-1551) or local CSC for official application help. Remember, final eligibility is always decided by the government department.",
+      sourceBasis: "GENERAL_GUIDANCE",
+      citations: [],
+      suggestedActions: [
+        { label: "Start 5-step eligibility check", href: "/check", type: "CHECK_ELIGIBILITY" },
+        { label: "Official helplines & offices", href: "/help", type: "HELPLINE" },
+      ],
+      refusalReason:
+        q.includes("eligible") || q.includes("guarantee") || q.includes("approve")
+          ? "KisanSetu cannot confirm final eligibility or guarantee sanction; the government department makes the final decision."
+          : undefined,
+      isSample: true,
+    };
+  },
+
   getOffices(stateCode?: string, districtCode?: string) {
     return FIXTURE_OFFICES.filter(
       (o) =>
@@ -325,18 +481,35 @@ export const mockStore = {
 
   requestOtp(phone: string) {
     if (!/^[6-9][0-9]{9}$/.test(phone)) {
-      throw makeProblem(400, "VALIDATION_FAILED", "Invalid phone", "Enter a 10-digit Indian mobile number.");
+      throw makeProblem(400, "VALIDATION_FAILED", "Invalid phone", "Enter a valid 10-digit mobile number.");
     }
+    const now = Date.now();
+    const recent = (state.otpCooldown[phone] ?? []).filter((ts) => now - ts < 60_000);
+    if (phone === "9999999999" || recent.length >= 5) {
+      throw makeProblem(
+        429,
+        "AUTH_RATE_LIMITED",
+        "Too many code requests",
+        "Too many OTP requests for this number. Please wait 30 seconds before trying again.",
+      );
+    }
+    state.otpCooldown[phone] = [...recent, now];
     return {
-      requestId: "otp-req-" + Date.now().toString(36),
+      requestId: "otp-req-" + now.toString(36),
       expiresInSec: 300,
+      resendAfterSec: 30,
       maskedPhone: "******" + phone.slice(-4),
     };
   },
 
   verifyOtp(phone: string, otp: string): AuthSessionResponse {
     if (otp !== "123456") {
-      throw makeProblem(401, "AUTH_OTP_INVALID", "Invalid OTP", "Mock dev OTP code is 123456.");
+      throw makeProblem(
+        401,
+        "AUTH_OTP_INVALID",
+        "Incorrect code",
+        "That verification code did not match. Please check and enter the 6-digit code again.",
+      );
     }
     if (!state.user) {
       state.user = { ...FIXTURE_USER };

@@ -59,12 +59,21 @@ describe("Eligibility rule engine (pure TypeScript)", () => {
     const staleRes = evaluateScheme(staleDairy, {
       stateCode: "MH",
       gender: "FEMALE",
+      shgMember: "YES",
       activities: ["dairy"],
       hasBankAccount: "YES",
     });
     expect(staleRes.outcome).toBe("LIKELY");
     expect(staleRes.isStale).toBe(true);
     expect(staleRes.trust.verificationState).toBe("STALE");
+
+    const withoutShg = evaluateScheme(staleDairy, {
+      stateCode: "MH",
+      gender: "FEMALE",
+      activities: ["dairy"],
+      hasBankAccount: "YES",
+    });
+    expect(withoutShg.outcome).toBe("MAYBE");
 
     const draftScheme = toRulesetEntry("sample-mh-orchard-draft");
     expect(() => evaluateScheme(draftScheme, { stateCode: "MH" })).toThrow(UnverifiedSchemeError);

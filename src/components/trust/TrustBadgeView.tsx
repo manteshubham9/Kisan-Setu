@@ -54,6 +54,7 @@ export interface TrustBadgeViewProps {
   classLabel: string;
   stateLabel: string;
   staleLabel: string;
+  checkedMetaText?: string;
   showDate?: boolean;
   className?: string;
 }
@@ -63,6 +64,7 @@ export function TrustBadgeView({
   classLabel,
   stateLabel,
   staleLabel,
+  checkedMetaText,
   showDate = true,
   className,
 }: TrustBadgeViewProps) {
@@ -88,8 +90,9 @@ export function TrustBadgeView({
 
   const style = TRUST_STYLE_MAP[trust.class];
   const Icon = style.Icon;
-  const publisher = trust.sources[0]?.publisher;
-  const dateText = trust.class === "LIVE_CONFIRMED" ? trust.fetchedAt : trust.verifiedAt;
+  const plainDate =
+    checkedMetaText ??
+    (trust.class === "LIVE_CONFIRMED" ? trust.fetchedAt?.slice(0, 10) : trust.verifiedAt);
 
   return (
     <span
@@ -102,14 +105,12 @@ export function TrustBadgeView({
       )}
     >
       <Icon className="h-4 w-4 shrink-0" />
-      <span>{classLabel}</span>
-      {showDate && publisher && dateText ? (
-        <span className="font-normal">· {publisher} · {dateText}</span>
-      ) : showDate && dateText ? (
-        <span className="font-normal">· {dateText}</span>
+      <span>{showDate && checkedMetaText ? checkedMetaText : classLabel}</span>
+      {showDate && !checkedMetaText && plainDate ? (
+        <span className="font-normal">on {plainDate}</span>
       ) : null}
       {trust.verificationState === "STALE" ? (
-        <span className="ml-1 rounded border border-[var(--color-stale-border)] bg-[var(--color-stale-bg)] px-1.5 py-0.5 text-xs text-[var(--color-stale-text)]">
+        <span className="ml-1 rounded border border-[var(--color-stale-border)] bg-[var(--color-stale-bg)] px-2 py-0.5 text-xs font-bold text-[var(--color-stale-text)]">
           {staleLabel}
         </span>
       ) : null}

@@ -1,20 +1,21 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Flag, Pause, Volume2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Tabs } from "radix-ui";
-import type { AppLocale } from "@/i18n/config";
+import { normalizeLocale } from "@/i18n/config";
 import {
   getApiClient,
   type SchemeApplyStepsResponse,
   type SchemeChecklistResponse,
   type SchemeDetail,
 } from "@/lib/api";
-import { pickLocalized } from "@/lib/format";
+import { getStateDisplayName } from "@/lib/data/indian-states";
+import { formatPlainDate, pickLocalized } from "@/lib/format";
 import { useAppStore } from "@/lib/store/app-store";
 import { ExternalOfficialLink } from "../trust/ExternalOfficialLink";
 import { SourceDrawer } from "../trust/SourceDrawer";
@@ -41,8 +42,9 @@ export function SchemeDetailClient({
   checklist: SchemeChecklistResponse;
   applySteps: SchemeApplyStepsResponse;
 }) {
-  const locale = useLocale() as AppLocale;
+  const locale = normalizeLocale(useLocale());
   const t = useTranslations("schemeDetail");
+  const ts = useTranslations("schemes");
   const tc = useTranslations("common");
   const searchParams = useSearchParams();
   const initialTab = searchParams.get("tab") ?? "overview";
@@ -52,11 +54,46 @@ export function SchemeDetailClient({
   const [reportOpen, setReportOpen] = useState(false);
   const [reportDesc, setReportDesc] = useState("");
   const [reportDone, setReportDone] = useState(false);
+  const [updatedSinceVisit, setUpdatedSinceVisit] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const savedSchemes = useAppStore((s) => s.savedSchemes);
   const toggleSaveScheme = useAppStore((s) => s.toggleSaveScheme);
+  const markSchemeVisited = useAppStore((s) => s.markSchemeVisited);
   const isSaved = savedSchemes.some((s) => s.schemeId === scheme.id);
+
+  const latestVersionNo = scheme.versionHistory[0]?.versionNo;
+
+  useEffect(() => {
+    const prevSeen = useAppStore.getState().seenSchemeVersions[scheme.id];
+    const hasUpdate = Boolean(
+      prevSeen &&
+        ((prevSeen.versionId && latestVersionNo && prevSeen.versionId !== latestVersionNo) ||
+          (prevSeen.verifiedAt &&
+            scheme.trust.verifiedAt &&
+            prevSeen.verifiedAt !== scheme.trust.verifiedAt)),
+    );
+    markSchemeVisited(scheme.id, latestVersionNo, scheme.trust.verifiedAt);
+    if (!hasUpdate) return;
+    const id = window.setTimeout(() => setUpdatedSinceVisit(true), 0);
+    return () => window.clearTimeout(id);
+  }, [scheme.id, latestVersionNo, scheme.trust.verifiedAt, markSchemeVisited]);
+
+  const levelChipLabel =
+    scheme.level === "CENTRAL"
+      ? ts("centralLabel")
+      : scheme.stateCode
+        ? getStateDisplayName(scheme.stateCode)
+        : ts("stateLabel");
+
+  const statusChipLabel =
+    scheme.status === "OPEN"
+      ? "Open now"
+      : scheme.status === "ONGOING"
+        ? ts("ongoingLabel")
+        : scheme.status === "UPCOMING"
+          ? "Opening soon"
+          : "Closed";
 
   const toggleAudio = () => {
     const audio = audioRef.current;
@@ -102,11 +139,9 @@ export function SchemeDetailClient({
 
       <header className="space-y-4 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-white)] p-5 shadow-[var(--shadow-card)] sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <Chip variant="primary">
-            {scheme.level}
-            {scheme.stateCode ? ` · ${scheme.stateCode}` : ""}
-          </Chip>
-          <Chip variant="accent">{scheme.status}</Chip>
+          <Chip variant="primary">{levelChipLabel}</Chip>
+          <Chip variant="accent">{statusChipLabel}</Chip>
+          {updatedSinceVisit ? <Chip variant="warm">{tc("updatedSinceVisit")}</Chip> : null}
           <TrustBadge trust={scheme.trust} />
           <SourceDrawer trust={scheme.trust} />
         </div>
@@ -145,7 +180,9 @@ export function SchemeDetailClient({
                 )}
               </Button>
             </div>
-          ) : null}
+          ) : (
+            <p className="mt-2 text-xs text-[var(--color-text-muted)]">{t("noAudioNote")}</p>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-3">
@@ -252,7 +289,7 @@ export function SchemeDetailClient({
                       {pickLocalized(r.description, locale).value}
                     </span>
                     <Chip variant={r.severity === "HARD" ? "primary" : "neutral"}>
-                      {r.severity}
+                      {r.severity === "HARD" ? tc("mustHave") : tc("helpsIfYouHave")}
                     </Chip>
                   </li>
                 ))}
@@ -332,7 +369,7 @@ export function SchemeDetailClient({
                     className="rounded-[var(--radius-input)] bg-[var(--color-surface-sand)] p-3 text-sm"
                   >
                     <p className="font-bold">
-                      {v.versionNo} · {v.effectiveFrom}
+                      {formatPlainDate(v.effectiveFrom, locale)} · {v.versionNo}
                     </p>
                     <p>{pickLocalized(v.changeNote, locale).value}</p>
                   </li>

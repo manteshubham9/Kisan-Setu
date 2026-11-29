@@ -132,3 +132,9 @@ export async function loadDraftWizard(): Promise<DraftWizardRecord | undefined> 
   if (!db) return undefined;
   return db.draftWizard.get("active-draft");
 }
+
+export async function clearDraftWizard(): Promise<void> {
+  const db = getOfflineDb();
+  if (!db) return;
+  await db.draftWizard.delete("active-draft");
+}

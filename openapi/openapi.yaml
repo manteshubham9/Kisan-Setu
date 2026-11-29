@@ -71,6 +71,8 @@ components:
           type: string
         mr:
           type: string
+      additionalProperties:
+        type: string
 
     SourceRef:
       type: object
@@ -262,6 +264,7 @@ components:
             - gender
             - ageBand
             - hasBankAccount
+            - shgMember
             - incomeBand
         operator:
           type: string
@@ -555,6 +558,9 @@ components:
         hasBankAccount:
           type: string
           enum: [YES, NO, UNSURE]
+        shgMember:
+          type: string
+          enum: [YES, NO, UNSURE]
         incomeBand:
           type: string
           enum: [BELOW_1L, 1L_TO_3L, 3L_TO_8L, ABOVE_8L]
@@ -811,6 +817,113 @@ components:
           format: date
           nullable: true
 
+    StateDistrictItem:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        lgdCode:
+          type: string
+
+    StateDistrictsResponse:
+      type: object
+      required: [stateCode, version, complete, sourceLabel, districts]
+      properties:
+        stateCode:
+          type: string
+        version:
+          type: string
+        complete:
+          type: boolean
+        sourceLabel:
+          type: string
+        districts:
+          type: array
+          items:
+            $ref: "#/components/schemas/StateDistrictItem"
+
+    AssistantCitation:
+      type: object
+      required: [schemeSlug, sourceId, title, url]
+      properties:
+        schemeSlug:
+          type: string
+        sourceId:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+          format: uri
+
+    AssistantSuggestedAction:
+      type: object
+      required: [label, href, type]
+      properties:
+        label:
+          type: string
+        href:
+          type: string
+        type:
+          type: string
+          enum: [CHECK_ELIGIBILITY, VIEW_SCHEME, HUMAN_HELP, HELPLINE]
+
+    AssistantQueryRequest:
+      type: object
+      required: [message, language]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        language:
+          type: string
+          minLength: 2
+          maxLength: 8
+        profileSummary:
+          type: object
+          additionalProperties: false
+          properties:
+            stateCode:
+              type: string
+            farmerType:
+              type: string
+            tenure:
+              type: string
+            landRange:
+              type: string
+            hasBankAccount:
+              type: string
+            shgMember:
+              type: string
+
+    AssistantQueryResponse:
+      type: object
+      required: [answer, sourceBasis, citations, suggestedActions]
+      properties:
+        answer:
+          type: string
+        sourceBasis:
+          type: string
+          enum: [VERIFIED_SOURCES, GENERAL_GUIDANCE]
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantCitation"
+        suggestedActions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssistantSuggestedAction"
+        refusalReason:
+          type: string
+        isSample:
+          type: boolean
+        audioUri:
+          type: string
+
     StateCoverageDetail:
       allOf:
         - $ref: "#/components/schemas/StateSummary"
@@ -881,7 +994,7 @@ components:
       properties:
         kind:
           type: string
-          enum: [SCHEME_ERROR, SUSPICIOUS_SITE, BROKEN_LINK]
+          enum: [SCHEME_ERROR, SUSPICIOUS_SITE, BROKEN_LINK, ASSISTANT_FEEDBACK]
         schemeSlug:
           type: string
         suspiciousUrl:
@@ -902,7 +1015,11 @@ components:
           description: 10-digit Indian mobile number; purged within 14 days after callback completion.
         preferredLanguage:
           type: string
-          enum: [en, hi, mr]
+          enum:
+            [
+              en, as, bn, brx, doi, gu, hi, kn, ks, kok, mai, ml, mni, mr, ne, or, pa, sa, sat, sd,
+              ta, te, ur,
+            ]
         topic:
           type: string
           minLength: 2
@@ -1040,6 +1157,8 @@ components:
           type: string
         expiresInSec:
           type: integer
+        resendAfterSec:
+          type: integer
         maskedPhone:
           type: string
 
@@ -1077,7 +1196,11 @@ components:
           type: string
         language:
           type: string
-          enum: [en, hi, mr]
+          enum:
+            [
+              en, as, bn, brx, doi, gu, hi, kn, ks, kok, mai, ml, mni, mr, ne, or, pa, sa, sat, sd,
+              ta, te, ur,
+            ]
         notificationChannels:
           type: object
           required: [inApp, sms, push]
@@ -1097,7 +1220,11 @@ components:
       properties:
         language:
           type: string
-          enum: [en, hi, mr]
+          enum:
+            [
+              en, as, bn, brx, doi, gu, hi, kn, ks, kok, mai, ml, mni, mr, ne, or, pa, sa, sat, sd,
+              ta, te, ur,
+            ]
         notificationChannels:
           type: object
           properties:
@@ -1544,6 +1671,44 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StateCoverageDetail"
+
+  /states/{code}/districts:
+    get:
+      tags: [Geography]
+      summary: Get versioned districts list for a state or UT
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Versioned state/UT districts payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StateDistrictsResponse"
+
+  /assistant/query:
+    post:
+      tags: [Support]
+      summary: Query the Sahayak AI assistant (backend LLM call; citations and refusals enforced)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantQueryRequest"
+      responses:
+        "200":
+          description: Assistant response with verified citations or general guidance label
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantQueryResponse"
+        "400":
+          description: Invalid assistant request
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
 
   /offices:
     get:

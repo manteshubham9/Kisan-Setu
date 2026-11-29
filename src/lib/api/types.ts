@@ -41,8 +41,14 @@ export type BenefitEstimateResponse = SchemaComponents["BenefitEstimateResponse"
 export type StateCoverageStatus = SchemaComponents["StateCoverageStatus"];
 export type StateSummary = SchemaComponents["StateSummary"];
 export type StateCoverageDetail = SchemaComponents["StateCoverageDetail"];
+export type StateDistrictItem = SchemaComponents["StateDistrictItem"];
+export type StateDistrictsResponse = SchemaComponents["StateDistrictsResponse"];
 export type OfficeItem = SchemaComponents["OfficeItem"];
 export type ContactHelpline = SchemaComponents["ContactHelpline"];
+export type AssistantCitation = SchemaComponents["AssistantCitation"];
+export type AssistantSuggestedAction = SchemaComponents["AssistantSuggestedAction"];
+export type AssistantQueryRequest = SchemaComponents["AssistantQueryRequest"];
+export type AssistantQueryResponse = SchemaComponents["AssistantQueryResponse"];
 export type ReportRequest = SchemaComponents["ReportRequest"];
 export type ReportResponse = SchemaComponents["ReportResponse"];
 export type CallbackRequestPayload = SchemaComponents["CallbackRequestPayload"];
@@ -108,8 +114,10 @@ export interface ApiClient {
   estimateBenefit(payload: BenefitEstimateRequest): Promise<BenefitEstimateResponse>;
   getStates(): Promise<StateSummary[]>;
   getStateCoverage(code: string): Promise<StateCoverageDetail>;
+  getStateDistricts(code: string): Promise<StateDistrictsResponse>;
   getOffices(state?: string, district?: string): Promise<OfficeItem[]>;
   getContacts(state?: string): Promise<ContactHelpline[]>;
+  queryAssistant(payload: AssistantQueryRequest): Promise<AssistantQueryResponse>;
   submitReport(payload: ReportRequest): Promise<ReportResponse>;
   requestCallback(payload: CallbackRequestPayload): Promise<CallbackRequestResponse>;
   requestOtp(payload: OtpRequestPayload): Promise<OtpRequestResponse>;

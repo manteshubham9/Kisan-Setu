@@ -1,3 +1,3 @@
 export function getMockOtpHint(): string | null {
-  return "Mock dev OTP: 123456";
+  return "Demo code: 123456";
 }

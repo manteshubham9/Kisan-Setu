@@ -432,3 +432,9 @@ export const INDIAN_STATES_AND_UTS: readonly IndianStateRef[] = [
 export function findStateByCode(code: string): IndianStateRef | undefined {
   return INDIAN_STATES_AND_UTS.find((s) => s.code.toUpperCase() === code.toUpperCase());
 }
+
+export function getStateDisplayName(code: string | undefined | null): string {
+  if (!code) return "All India";
+  const match = findStateByCode(code);
+  return match?.name ?? code;
+}

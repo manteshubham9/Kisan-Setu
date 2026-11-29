@@ -90,5 +90,17 @@ describe("HTTP ApiClient vs Prism OpenAPI 3.1 contract", () => {
     });
     expect(confirmed.status).toBe("CONFIRMED");
     expect(confirmed.attachmentId).toBeTruthy();
+
+    const districts = await httpApiClient.getStateDistricts("MH");
+    expect(districts.stateCode).toBeTruthy();
+    expect(Array.isArray(districts.districts)).toBe(true);
+
+    const assistant = await httpApiClient.queryAssistant({
+      message: "Tell me about PM KISAN",
+      language: "en",
+      profileSummary: { stateCode: "MH" },
+    });
+    expect(typeof assistant.answer).toBe("string");
+    expect(Array.isArray(assistant.citations)).toBe(true);
   });
 });

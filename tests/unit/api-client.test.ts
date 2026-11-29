@@ -89,10 +89,37 @@ describe("ApiClient (mock MSW + http contract)", () => {
     ).rejects.toBeInstanceOf(ApiClientError);
   });
 
-  it("handles OTP auth lifecycle and DPDP data export", async () => {
+  it("handles OTP auth lifecycle, rate limiting, districts, Sahayak assistant, and DPDP export", async () => {
     const client = await getApiClient();
+
+    const districts = await client.getStateDistricts("MH");
+    expect(districts.stateCode).toBe("MH");
+    expect(districts.complete).toBe(false);
+    expect(districts.sourceLabel).toContain("incomplete");
+    expect(districts.districts.length).toBeGreaterThan(0);
+
+    const assistantRes = await client.queryAssistant({
+      message: "How do I apply for drip irrigation?",
+      language: "en",
+      profileSummary: { stateCode: "MH" },
+    });
+    expect(assistantRes.sourceBasis).toBe("VERIFIED_SOURCES");
+    expect(assistantRes.citations.length).toBeGreaterThan(0);
+    expect(assistantRes.isSample).toBe(true);
+
+    const refusalRes = await client.queryAssistant({
+      message: "Here is my Aadhaar 1234 5678 9012, can you approve my money?",
+      language: "en",
+    });
+    expect(refusalRes.refusalReason).toBeTruthy();
+
+    await expect(client.requestOtp({ phone: "9999999999" })).rejects.toMatchObject({
+      problem: { status: 429 },
+    });
+
     const otpReq = await client.requestOtp({ phone: "9876543210" });
     expect(otpReq.maskedPhone).toBe("******3210");
+    expect(otpReq.resendAfterSec).toBeGreaterThan(0);
 
     await expect(
       client.verifyOtp({ requestId: otpReq.requestId, phone: "9876543210", otp: "000000" }),

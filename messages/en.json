@@ -2,22 +2,28 @@
   "_meta": {
     "status": "FINAL",
     "locale": "en",
-    "note": "Primary UI copy reviewed for Class 8 reading clarity."
+    "note": "Primary English UI copy reviewed for plain farmer-friendly language."
   },
   "common": {
     "brandName": "KisanSetu",
     "tagline": "Farmer's Bridge to Verified Schemes",
-    "notGovtDisclaimer": "Independent guided companion — not a government website. Applications are submitted only on official portals.",
-    "sampleModeBanner": "Sample data — not real schemes. Switch NEXT_PUBLIC_API_MODE=http to connect a verified backend.",
-    "offlineBanner": "You are offline. Cached schemes, saved progress, and the eligibility wizard remain available.",
-    "outdoorMode": "High-contrast outdoor mode",
-    "outdoorModeOn": "Outdoor high contrast ON",
-    "outdoorModeOff": "Outdoor high contrast OFF",
+    "notGovtDisclaimer": "Independent guided companion — not a government website. Applications are submitted only on official government portals.",
+    "sampleModeBanner": "Demo with sample data. Schemes shown are not real.",
+    "offlineBanner": "You are offline. Saved schemes, checklists, and the eligibility check still work.",
+    "outdoorMode": "High-contrast outdoor view",
+    "outdoorModeOn": "Outdoor view ON",
+    "outdoorModeOff": "Outdoor view OFF",
+    "outdoorSuggestTitle": "In bright sunlight?",
+    "outdoorSuggestCta": "Turn on outdoor view",
     "languageLabel": "Language",
-    "draftBadge": "DRAFT - NEEDS REVIEW",
+    "changeLanguage": "Choose language",
+    "draftBadge": "Draft translation",
     "draftTranslation": "Draft translation",
+    "languageChooserTitle": "Choose your language",
+    "languageChooserSubtitle": "Pick a language you prefer. Languages marked Draft translation are awaiting native-speaker review.",
+    "languageChooserContinue": "Continue in English",
     "loading": "Loading information...",
-    "errorTitle": "Something went wrong",
+    "errorTitle": "Could not load this right now",
     "errorRetry": "Try again",
     "emptyTitle": "Nothing to show yet",
     "save": "Save",
@@ -35,89 +41,97 @@
     "cancel": "Cancel",
     "voiceSearch": "Speak to search",
     "voiceListening": "Listening...",
-    "voiceUnsupported": "Voice input is not supported in this browser",
-    "installApp": "Install KisanSetu app",
+    "voiceUnsupported": "Voice input is not supported on this device",
+    "installApp": "Save KisanSetu app",
     "helplineShort": "Helpline",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "profileMenuLabel": "My profile menu",
+    "mustHave": "Must have",
+    "helpsIfYouHave": "Helps if you have",
+    "updatedSinceVisit": "Updated since you last visited",
+    "lastCheckedLabel": "Last checked",
     "preliminaryDisclaimer": "Preliminary result. The department decides final eligibility.",
     "estimateNotice": "Estimate — not a guarantee. Actual release depends on verification and budget rules.",
     "selfReportedLabel": "Self-reported by you",
     "antiFraudWarning": "No official scheme asks you to pay an agent. Never share Aadhaar numbers, OTPs, or bank PINs.",
     "skipToMain": "Skip to main content",
     "allStatesOption": "All India (28 States & 8 UTs)",
-    "notVerifiedBanner": "Not yet verified — excluded from eligibility checks until confirmed by a steward."
+    "notVerifiedBanner": "Not yet verified — excluded from eligibility checks until confirmed."
   },
   "nav": {
     "home": "Home",
     "schemes": "Schemes",
-    "check": "Check Eligibility",
+    "check": "Check",
     "states": "States & UTs",
     "help": "Help",
     "trust": "How We Verify",
     "coverage": "Coverage",
     "myAccount": "My Space",
-    "helperMode": "Helper Mode"
+    "helperMode": "Helper Mode",
+    "assistant": "Ask Sahayak"
   },
   "trust": {
     "classes": {
-      "VERIFIED": "Verified",
+      "VERIFIED": "Checked with official source",
       "PRELIMINARY": "Preliminary check",
       "ESTIMATE": "Estimate · not a guarantee",
       "SELF_REPORTED": "Self-reported by you",
-      "LIVE_CONFIRMED": "Confirmed by portal"
+      "LIVE_CONFIRMED": "Confirmed by official portal"
     },
     "states": {
-      "UNVERIFIED": "Unverified draft",
-      "UNDER_REVIEW": "Under review",
-      "VERIFIED": "Verified",
-      "STALE": "Stale · needs re-check",
-      "WITHDRAWN": "Withdrawn"
+      "UNVERIFIED": "Not yet checked",
+      "UNDER_REVIEW": "Being checked",
+      "VERIFIED": "Checked",
+      "STALE": "Needs re-check",
+      "WITHDRAWN": "Closed"
     },
-    "verifiedMeta": "Verified · {publisher} · {date}",
-    "liveMeta": "Confirmed by {publisher} at {time}",
-    "staleWarning": "This scheme record passed its review date ({date}). Double-check on the official portal before applying.",
-    "viewSources": "View source & dates ({count})",
-    "sourceDrawerTitle": "Official Sources & Verification",
-    "sourcePublisher": "Publisher",
-    "sourceDocRef": "Document reference",
-    "sourceRetrieved": "Last checked",
+    "verifiedMeta": "Checked with official source on {date}",
+    "liveMeta": "Confirmed by {publisher} on {time}",
+    "staleWarning": "Needs re-check — last checked on {date}. Please confirm current rules on the official portal before applying.",
+    "viewSources": "Official sources ({count})",
+    "sourceDrawerTitle": "Official Sources & Check Dates",
+    "sourcePublisher": "Published by",
+    "sourceDocRef": "Circular / reference",
+    "sourceRetrieved": "Checked on",
     "openSource": "Open official source"
   },
   "externalLink": {
     "leavingTitle": "You are leaving KisanSetu",
     "leavingBody": "You are going to an official government site ({domain}). KisanSetu does not collect your application or charge any fee.",
     "blockedDomainTitle": "Unverified external website",
-    "blockedDomainBody": "This link ({domain}) is not on our allowlisted government domain list. Proceed only if you trust the destination, or report it.",
+    "blockedDomainBody": "This website ({domain}) is not on our verified government list. Continue only if you trust it, or report it.",
     "proceedOfficial": "Continue to official site",
     "stayHere": "Stay on KisanSetu",
-    "reportLink": "Report suspicious link"
+    "reportLink": "Report suspicious website"
   },
   "home": {
-    "heroTitle": "Find government schemes built for your farm, in plain words",
-    "heroSubtitle": "Check preliminary eligibility in under 2 minutes without logging in. Clear reasons, document checklists, and official portal links.",
+    "heroTitle": "Find farming support built for your land, in plain words",
+    "heroSubtitle": "Answer 5 simple questions in under 2 minutes — no account needed. See clear reasons, document checklists, and official portals.",
     "searchPlaceholder": "Search by crop, irrigation, insurance, or scheme name...",
     "searchButton": "Search",
     "ctaFindForMe": "Find schemes for me",
-    "ctaCheckEligibility": "Check my eligibility",
+    "ctaCheckEligibility": "Check 5-step eligibility",
     "ctaBrowseByNeed": "Browse by need",
     "stateLabel": "Your State or UT",
-    "closingSoonTitle": "Closing soon or active windows",
+    "closingSoonTitle": "Open & upcoming windows",
     "resumeCardTitle": "Pick up where you left off",
     "resumeCheckCta": "Resume eligibility check",
     "resumeAppsCta": "Open my tracked applications",
-    "trustStripTitle": "What Verified means on KisanSetu",
-    "trustStripBody": "Every verified fact links to an official circular or portal with a check date. We never invent data or charge fees.",
-    "learnTrustCta": "See how we verify & state coverage",
+    "trustStripTitle": "Checked facts you can verify yourself",
+    "trustStripBody": "Every checked scheme links directly to its government circular and portal with a clear check date. Never pay any agent.",
+    "learnTrustCta": "See how we check & state coverage",
     "needCategoriesTitle": "Browse by farmer need",
     "needIncome": "Income support",
     "needIrrigation": "Irrigation & water",
     "needMechanization": "Tools & tractors",
     "needInsurance": "Crop insurance",
-    "needAllied": "Dairy & allied",
-    "needTenant": "Tenant & landless"
+    "needAllied": "Dairy & livestock",
+    "needTenant": "Land & tenants"
   },
   "schemes": {
     "pageTitle": "Explore Schemes",
-    "pageSubtitle": "Filter verified schemes by state, level, sector, and farmer type.",
+    "pageSubtitle": "Browse schemes by state, sector, and farming need.",
     "searchLabel": "Search schemes",
     "filtersTitle": "Filter schemes",
     "clearFilters": "Clear all",
@@ -127,201 +141,241 @@
     "farmerTypeLabel": "Farmer type",
     "statusLabel": "Window status",
     "deadlineLabel": "Has upcoming deadline",
-    "resultsCount": "{count, plural, =0 {No verified schemes matched} one {# verified scheme matched} other {# verified schemes matched}}",
-    "unverifiedNote": "{count} record(s) in this scope are not yet verified and excluded from eligibility checks.",
+    "resultsCount": "{count, plural, =0 {No checked schemes matched} one {# checked scheme matched} other {# checked schemes matched}}",
+    "unverifiedNote": "{count} unverified record(s) in this area are hidden from eligibility checks until reviewed.",
     "showUnverifiedToggle": "Show unverified records (with warning)",
-    "honestEmptyTitle": "We have not yet verified schemes matching \"{query}\" in this area.",
-    "honestEmptyBody": "Here is what applies statewide or nationally, or check live state coverage.",
+    "honestEmptyTitle": "We have not yet checked schemes matching \"{query}\" in this area.",
+    "honestEmptyBody": "Here are central options or your state's verified schemes.",
     "loadMore": "Load more schemes",
-    "deadlineLabelShort": "Deadline: {date}",
-    "ongoingLabel": "Ongoing",
-    "viewDetail": "Understand & check"
+    "deadlineLabelShort": "Apply by {date}",
+    "ongoingLabel": "Open all year",
+    "centralLabel": "Central · All India",
+    "stateLabel": "State scheme",
+    "viewDetail": "Details & checklist"
   },
   "schemeDetail": {
-    "summary30s": "30-second plain summary",
+    "summary30s": "Quick plain-language summary",
     "playAudio": "Listen to summary",
     "pauseAudio": "Pause audio",
-    "checkQualifyCta": "Check if I may qualify",
+    "noAudioNote": "Voice recording is not available for this scheme yet.",
+    "checkQualifyCta": "Check 5-step fit",
     "applyGuideCta": "How to apply officially",
-    "reportError": "Report an error",
+    "reportError": "Report a mistake",
     "tabs": {
       "overview": "Overview",
-      "eligibility": "Eligibility",
-      "benefits": "Benefits",
+      "eligibility": "Who can apply",
+      "benefits": "Benefit estimate",
       "documents": "Documents",
       "apply": "How to apply",
-      "faq": "FAQ",
-      "sources": "Sources & history"
+      "faq": "Questions",
+      "sources": "Sources & updates"
     },
     "factsHeading": "Verified scheme facts",
     "rulesHeading": "Who this scheme is for",
-    "versionHistoryHeading": "Change history",
+    "versionHistoryHeading": "Recent updates",
     "calculatorHeading": "Benefit Estimator",
     "calcCeilingLabel": "Scheme ceiling",
     "calcRangeResult": "Estimated range",
-    "calcFormulaLabel": "Formula used",
+    "calcFormulaLabel": "How it is calculated",
     "calcAssumptionsLabel": "Assumptions",
-    "calcCashFlowLabel": "Cash-flow timeline (spend vs. credit)",
-    "checklistHeading": "Document preparation checklist",
-    "checklistReadiness": "Readiness: {ready} of {total} required documents marked ready",
-    "checklistCombinedLink": "View combined checklist across saved schemes",
+    "calcCashFlowLabel": "When money arrives",
+    "checklistHeading": "Document checklist",
+    "checklistReadiness": "Ready: {ready} of {total} required documents marked ready",
+    "checklistCombinedLink": "View combined checklist for saved schemes",
     "docWhereToGet": "Where to get it",
-    "docTime": "Typical time",
-    "docCost": "Typical cost",
-    "docValidity": "Validity",
+    "docTime": "Usual time",
+    "docCost": "Usual fee",
+    "docValidity": "Valid for",
     "docMistakes": "Common mistakes to avoid",
     "docStateHave": "Have it",
     "docStateNeed": "Need it",
-    "docStateApplied": "Applied",
+    "docStateApplied": "Applied for it",
     "applyOnlineTrack": "Online application steps",
-    "applyOfflineTrack": "Offline / office steps",
+    "applyOfflineTrack": "In-person / office steps",
     "openOfficialPortal": "Open official portal",
-    "iHaveApplied": "I have applied — track this",
-    "reportDialogTitle": "Report an error or suspicious link",
-    "reportDescription": "Describe what looks outdated, unclear, or suspicious",
-    "reportSuccess": "Thank you. Your report has been queued for steward review."
+    "iHaveApplied": "I have applied — save to My Space",
+    "reportDialogTitle": "Report an outdated rule or wrong link",
+    "reportDescription": "Tell us what looks wrong or suspicious",
+    "reportSuccess": "Thank you. Our team will check this and update it."
   },
   "wizard": {
     "title": "Check Preliminary Eligibility",
-    "stepProgress": "Step {current} of {total}",
-    "offlineReady": "Offline ruleset ready for {state} — works without internet",
-    "saveProgressNote": "Your answers stay on this device unless you choose to save to an account.",
-    "seeResultsNow": "See results with answers so far",
+    "stepProgress": "Question {current} of {total}",
+    "optionalBadge": "Optional",
+    "coreDoneNote": "5 core questions complete",
+    "offlineReady": "Offline check ready for {state} — works without internet",
+    "saveProgressNote": "Your answers stay on this device unless you sign in to save across devices.",
+    "continuePromptTitle": "Continue where you left off?",
+    "continuePromptBody": "You have saved answers on this device from an earlier check.",
+    "continueSavedCta": "Continue where you left off",
+    "startFreshCta": "Start fresh",
+    "improveCheckpointTitle": "Ready to see your matches — or refine with 6 optional questions",
+    "improveCheckpointBody": "Your 5 core answers are enough to check main schemes. Optional questions help catch women, SHG, senior citizen, district, or income support.",
+    "improveResultsCta": "Improve my results",
+    "seeResultsNow": "See my results",
+    "landUnitLabel": "Choose your land unit",
+    "landUnitHelper": "Enter land size or tap a range below",
+    "under18Note": "Most adult schemes apply from age 18+. Youth, student, or family-head options may still apply — for privacy, your under-18 choice is not stored.",
     "steps": {
       "stateCode": {
         "question": "Which State or Union Territory do you farm in?",
-        "hint": "Helps match central, state, and local schemes."
-      },
-      "districtCode": {
-        "question": "Which district is your farm or activity in?",
-        "hint": "Optional — skips safely if your district is not listed."
-      },
-      "farmerType": {
-        "question": "What best describes your main farming activity?",
-        "hint": "Pick the closest fit or choose I don't know."
+        "hint": "Matches central and your state's farming schemes."
       },
       "tenure": {
         "question": "What is your land relationship?",
-        "hint": "Many schemes treat owners, joint family holders, and tenant cultivators differently."
+        "hint": "Helps separate owner, joint family, tenant/sharecropper, and allied-worker schemes."
       },
       "landRange": {
-        "question": "How much agricultural land do you cultivate?",
-        "hint": "Approximate range is enough."
+        "question": "How much farmland do you cultivate?",
+        "hint": "Pick acres, hectares, gunthas, or bighas — we convert automatically."
       },
-      "crops": {
-        "question": "Which crops or allied activities do you do?",
-        "hint": "Select all that apply."
+      "farmerType": {
+        "question": "What is your main farming activity?",
+        "hint": "Pick your main work; you can also tick specific crops or livestock."
+      },
+      "hasBankAccount": {
+        "question": "Is your bank account linked to Aadhaar?",
+        "hint": "Government DBT transfers go into an Aadhaar-linked bank account. Pick Yes, No, or Not sure — we never ask your Aadhaar or bank number."
+      },
+      "districtCode": {
+        "question": "Which district is your farm in? (optional)",
+        "hint": "Optional — our district list is currently incomplete. You can skip safely if your district is missing."
       },
       "socialCategory": {
         "question": "Social category (optional)",
-        "hint": "Why we ask: some schemes give higher subsidy ceilings or priority quotas for SC/ST/OBC farmers. You can skip this safely."
+        "hint": "Why we ask: some schemes offer higher subsidy ceilings for SC, ST, or OBC farmers. Safe to skip."
       },
       "gender": {
         "question": "Gender (optional)",
-        "hint": "Why we ask: women farmers and SHG members qualify for extra subsidy provisions in several schemes. You can skip this safely."
+        "hint": "Why we ask: women farmers receive priority support under several central and state schemes. Safe to skip."
+      },
+      "shgMember": {
+        "question": "Are you a member of a Self-Help Group (SHG) or FPO? (optional)",
+        "hint": "Why we ask: women SHG circles and FPO members unlock group livestock, equipment, and credit support."
       },
       "ageBand": {
         "question": "Age group (optional)",
-        "hint": "Why we ask: pension and youth-agri schemes have age brackets."
-      },
-      "hasBankAccount": {
-        "question": "Do you have an active bank account (Aadhaar-seeded)?",
-        "hint": "Yes / No / Unsure only — we NEVER ask for your Aadhaar number or bank account number."
+        "hint": "Ordered youngest to oldest. Used only for youth or farmer pension schemes; minor selections are never saved."
       },
       "incomeBand": {
-        "question": "Approximate annual household income band (optional)",
-        "hint": "Why we ask: a few welfare schemes exclude higher income taxpayers. You can skip this safely."
+        "question": "Approximate yearly household income (optional)",
+        "hint": "Why we ask: some income-support schemes exclude higher income taxpayers. Safe to skip."
       }
     }
   },
   "results": {
-    "title": "Your Preliminary Eligibility Results",
-    "rulesetMeta": "Evaluated with ruleset {version}",
-    "editAnswers": "Edit my answers",
+    "title": "Your Preliminary Results",
+    "rulesetMeta": "Checked on {date}",
+    "verifiedMatchesLabel": "Checked scheme matches",
+    "staleMatchesLabel": "Needs re-check",
+    "staleSummaryNote": "Schemes marked Needs re-check have older review dates and are counted separately.",
+    "editAnswers": "Change my answers",
     "groups": {
       "LIKELY": "Likely matches",
       "MAYBE": "May qualify — needs more details",
-      "ALMOST": "Almost there — missing a single step",
-      "NOT_ELIGIBLE": "Not a match on given info",
-      "CANNOT_TELL": "Cannot tell yet"
+      "ALMOST": "Almost there — one item missing",
+      "NOT_ELIGIBLE": "Does not match given info",
+      "CANNOT_TELL": "Needs more information"
     },
-    "whatYouCanDo": "What you can do instead",
-    "tenantAltNote": "Consider allied-sector grants (dairy, poultry, fisheries) and tenant-friendly state schemes.",
+    "whatYouCanDo": "Other options to explore",
+    "tenantAltNote": "Look at dairy, poultry, fisheries grants and tenant cultivator programs.",
     "reasonsHeading": "Why this result",
-    "missingHeading": "Missing details",
+    "missingHeading": "What is still needed",
     "addToApplications": "Track application",
     "openChecklist": "Document checklist",
     "openCalculator": "Estimate benefit"
   },
   "statesPage": {
     "title": "Coverage Across 28 States & 8 Union Territories",
-    "subtitle": "We publish honest verification counts with clear denominators instead of claiming full national coverage.",
+    "subtitle": "We show clear checked counts against known state schemes instead of claiming full coverage.",
     "status": {
-      "NOT_STARTED": "Not started",
-      "INVENTORY_COMPLETE": "Inventory complete",
-      "PARTIALLY_VERIFIED": "Partially verified",
-      "CORE_SCHEMES_VERIFIED": "Core schemes verified",
-      "COMPREHENSIVELY_REVIEWED": "Comprehensively reviewed"
+      "NOT_STARTED": "Not started yet",
+      "INVENTORY_COMPLETE": "List ready",
+      "PARTIALLY_VERIFIED": "Partly checked",
+      "CORE_SCHEMES_VERIFIED": "Main schemes checked",
+      "COMPREHENSIVELY_REVIEWED": "Fully checked"
     },
-    "verifiedOf": "{verified} of {total} inventoried schemes verified",
-    "officesHeading": "Verified facilitation centres (CSC / KVK / Block)",
-    "helplinesHeading": "State & central helplines"
+    "verifiedOf": "{verified} of {total} known schemes checked",
+    "officesHeading": "Local help centres (CSC / KVK / Block)",
+    "helplinesHeading": "Official helplines"
   },
   "auth": {
-    "title": "Sign in to save across devices",
-    "subtitle": "Optional — discovery and eligibility checks always work without login.",
+    "title": "Sign in with mobile number",
+    "subtitle": "Keep your saved schemes, document ticks, and application tracker across devices.",
+    "signInPageTitle": "Sign in to KisanSetu",
     "phoneLabel": "10-digit mobile number",
-    "requestOtp": "Send OTP",
-    "otpLabel": "6-digit OTP",
+    "requestOtp": "Send code",
+    "resendIn": "Resend code in {seconds}s",
+    "resendNow": "Resend code",
+    "otpLabel": "6-digit verification code",
     "verifyOtp": "Verify & sign in",
     "logout": "Sign out",
-    "noSensitiveNote": "We only ask for your mobile number for KisanSetu sign-in — never Aadhaar or government portal OTPs."
+    "rateLimitNotice": "Too many requests. Please wait before asking for another code.",
+    "sessionExpired": "Your session ended. Please sign in again to continue.",
+    "migratedNotice": "Saved items from this device were added to your account.",
+    "noSensitiveNote": "We only ask your mobile number for sign-in — never Aadhaar, bank numbers, or government portal passwords."
   },
   "me": {
     "dashboardTitle": "My KisanSetu Space",
-    "profilesTitle": "Farmer Profiles",
+    "profilesTitle": "Family Farm Profiles",
     "savedTitle": "Saved Schemes",
     "applicationsTitle": "My Applications",
     "remindersTitle": "Reminders",
-    "consentsTitle": "Privacy & Consent Controls",
-    "settingsTitle": "Settings & Data Rights (DPDP)",
-    "exportData": "Download my data (JSON)",
-    "deleteAccount": "Delete my account & all data",
+    "consentsTitle": "Privacy & Permission Choices",
+    "settingsTitle": "Account & Data Choices",
+    "exportData": "Download my saved data",
+    "deleteAccount": "Delete my account & data",
     "stages": {
       "SAVED": "Saved",
-      "PREPARING": "Preparing documents",
+      "PREPARING": "Gathering documents",
       "APPLIED": "Applied",
-      "UNDER_PROCESS": "Under process",
+      "UNDER_PROCESS": "Under review",
       "APPROVED": "Sanctioned (Self-reported)",
       "REJECTED": "Rejected",
-      "PAID": "Benefit paid",
+      "PAID": "Money received",
       "WITHDRAWN": "Withdrawn"
     },
-    "rejectionHelperTitle": "Common rejection fixes",
-    "proofUploadLabel": "Attach application receipt photo name (optional local reference)"
+    "rejectionHelperTitle": "How to fix common rejections",
+    "proofUploadLabel": "Attach application receipt (photo or PDF under 5 MB)"
   },
   "helper": {
-    "title": "Assisted Mode (CSC / Krishi Mitra / Family Helper)",
-    "subtitle": "Record farmer consent before storing their details, run quick eligibility checks, and print a one-page summary.",
+    "title": "Helper Mode (CSC / Krishi Mitra / Family)",
+    "subtitle": "Record the farmer's permission first, check scheme fit quickly, and print a 1-page summary.",
     "addFarmerTitle": "Add a farmer with consent",
-    "consentCheckbox": "The farmer has given informed consent to enter and store these details for scheme checking.",
-    "consentRequiredError": "Farmer consent must be checked before saving.",
+    "consentCheckbox": "The farmer gave permission to save these temporary details for scheme checking.",
+    "consentRequiredError": "Please tick farmer permission before saving.",
     "printSummary": "Print 1-page farmer summary"
   },
   "help": {
-    "title": "Help, Contacts & Reporting",
-    "contactsTitle": "Verified official helplines",
-    "faqTitle": "Common farmer questions",
+    "title": "Help, Helplines & Reporting",
+    "contactsTitle": "Official helplines",
+    "faqTitle": "Common questions",
     "callbackTitle": "Request a free partner callback",
-    "grievanceTitle": "Official grievance guidance",
-    "reportFormTitle": "Report an error or suspicious site"
+    "grievanceTitle": "Official complaint support",
+    "reportFormTitle": "Report wrong info or fake websites"
+  },
+  "assistant": {
+    "floatingCta": "Ask Sahayak",
+    "title": "Sahayak — Plain Scheme Guide",
+    "subtitle": "Ask about schemes, documents, or next steps in simple words.",
+    "aiDisclaimer": "AI can make mistakes. Final decisions rest with the concerned government department.",
+    "sampleNotice": "Demo sample answer — not connected to live scheme service.",
+    "verifiedBasis": "From verified sources",
+    "generalBasis": "General guidance, not from a scheme record",
+    "askPlaceholder": "Ask about drip irrigation, income support, tenant schemes, or documents...",
+    "sendBtn": "Ask Sahayak",
+    "voicePrompt": "Speak question",
+    "helpfulBtn": "Helpful",
+    "wrongBtn": "Wrong / unclear",
+    "feedbackThanks": "Feedback sent for steward review.",
+    "humanHelpCta": "Talk to official helplines"
   },
   "trustPage": {
-    "title": "How KisanSetu Verifies Information",
-    "subtitle": "Five strict trust classes ensure you always know what is an official fact, an early rule match, an estimate, or your own note."
+    "title": "How KisanSetu Checks Information",
+    "subtitle": "Every fact shows where it came from, when it was checked, and whether it is a match, estimate, or your own note."
   },
   "coveragePage": {
-    "title": "Public State & UT Coverage Dashboard",
-    "subtitle": "Every count shows verified records against the known department inventory and the last review date."
+    "title": "State & UT Checking Status",
+    "subtitle": "Honest counts of checked schemes across all 28 states and 8 union territories."
   }
 }

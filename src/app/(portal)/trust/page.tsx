@@ -31,7 +31,6 @@ const DEMO_TRUSTS: Array<{ title: string; meaning: string; trust: Trust }> = [
     trust: {
       class: "PRELIMINARY",
       verificationState: "VERIFIED",
-      rulesetVersion: "v1",
       sources: [],
     },
   },

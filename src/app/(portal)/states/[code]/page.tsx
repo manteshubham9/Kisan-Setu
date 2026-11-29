@@ -1,15 +1,24 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import type { AppLocale } from "@/i18n/config";
+import { normalizeLocale } from "@/i18n/config";
 import { getApiClient } from "@/lib/api";
 import { findStateByCode } from "@/lib/data/indian-states";
-import { pickLocalized } from "@/lib/format";
+import { formatPlainDate, pickLocalized } from "@/lib/format";
 import { SchemeCard } from "@/components/schemes/SchemeCard";
 import { ExternalOfficialLink } from "@/components/trust/ExternalOfficialLink";
 import { SourceDrawer } from "@/components/trust/SourceDrawer";
 import { TrustBadge } from "@/components/trust/TrustBadge";
 import { Chip } from "@/components/ui/Chip";
+
+export const revalidate = 3600;
+
+const OFFICE_KIND_LABELS: Record<string, string> = {
+  CSC: "Common Service Centre (CSC)",
+  KVK: "Krishi Vigyan Kendra (KVK)",
+  BLOCK_AGRI_OFFICE: "Block Agriculture Office",
+  BANK_BRANCH: "Bank Branch",
+};
 
 export default async function StateDetailPage({
   params,
@@ -22,7 +31,7 @@ export default async function StateDetailPage({
 
   const t = await getTranslations("statesPage");
   const tc = await getTranslations("common");
-  const locale = (await getLocale()) as AppLocale;
+  const locale = normalizeLocale(await getLocale());
   const api = await getApiClient();
 
   const [coverage, schemesPage, offices, contacts] = await Promise.all([
@@ -36,21 +45,25 @@ export default async function StateDetailPage({
     <div className="space-y-8">
       <header className="space-y-3 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-white)] p-6 shadow-[var(--shadow-card)]">
         <div className="flex flex-wrap items-center gap-2">
-          <Chip variant="primary">{ref.type}</Chip>
+          <Chip variant="primary">
+            {ref.type === "UT" ? "Union Territory" : "State"}
+          </Chip>
           <Chip variant="accent">{t(`status.${coverage.coverageStatus}`)}</Chip>
           <TrustBadge trust={coverage.trust} />
           <SourceDrawer trust={coverage.trust} />
         </div>
 
         <h1 className="text-3xl font-bold text-[var(--color-text-ink)]">
-          {ref.name} ({ref.code})
+          {ref.name}
         </h1>
         <p className="text-base text-[var(--color-text-muted)]">
           {t("verifiedOf", {
             verified: coverage.verifiedCount,
             total: coverage.totalInventoryCount,
           })}
-          {coverage.lastReviewedAt ? ` · Last checked ${coverage.lastReviewedAt}` : ""}
+          {coverage.lastReviewedAt
+            ? ` · ${tc("lastCheckedLabel")}: ${formatPlainDate(coverage.lastReviewedAt, locale)}`
+            : ""}
         </p>
 
         {coverage.statePortalUrl ? (
@@ -92,9 +105,10 @@ export default async function StateDetailPage({
             <ul className="space-y-3">
               {offices.map((o) => (
                 <li key={o.id} className="rounded bg-[var(--color-surface-sand)] p-3 text-sm">
-                  <p className="font-bold text-[var(--color-text-ink)]">
-                    [{o.kind}] {o.name}
+                  <p className="text-xs font-semibold text-[var(--color-primary)]">
+                    {OFFICE_KIND_LABELS[o.kind] ?? o.kind}
                   </p>
+                  <p className="font-bold text-[var(--color-text-ink)]">{o.name}</p>
                   <p className="text-[var(--color-text-muted)]">{o.address}</p>
                   {o.phone ? <p className="font-semibold text-[var(--color-primary)]">{o.phone}</p> : null}
                   <div className="mt-2">
